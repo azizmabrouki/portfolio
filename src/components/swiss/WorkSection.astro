@@ -22,7 +22,7 @@ const published = new Set((await getProjects()).filter((p) => !p.data.draft).map
 <section class="section work" id="work" aria-labelledby="work-title">
   <SectionHead number={workSection.number} label={workSection.label} lines={workSection.lines} id="work-title" />
 
-  <div class="panels" data-panels>
+  <div class="panels" data-panels style={`--n:${work.length}`}>
     {
       work.map((item, i) => {
         const shot = workSection.shots[item.slot];
@@ -263,7 +263,7 @@ const published = new Set((await getProjects()).filter((p) => !p.data.draft).map
   @media (min-width: 1024px) {
     :global(html.js) .panels {
       display: flex;
-      height: clamp(620px, 78vh, 760px);
+      height: clamp(680px, 78vh, 760px);
       border: 1px solid var(--line-strong);
     }
 
@@ -335,11 +335,11 @@ const published = new Set((await getProjects()).filter((p) => !p.data.draft).map
       visibility: hidden;
     }
 
-    /* Laid out at the open width (10 of 13 shares) whether open or not. */
+    /* Laid out at the open width (10 shares of 9 + n) whether open or not. */
     :global(html.js) .body {
       position: absolute;
       inset: 0 auto 0 0;
-      width: calc(100cqw * 10 / 13);
+      width: calc(100cqw * 10 / (9 + var(--n)));
       padding: clamp(28px, 3vw, 44px);
       grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
       opacity: 0;
@@ -358,8 +358,16 @@ const published = new Set((await getProjects()).filter((p) => !p.data.draft).map
     }
 
     :global(html.js) .copy {
-      gap: 14px;
-      overflow: auto;
+      gap: 12px;
+      overflow: hidden auto;
+    }
+
+    :global(html.js) .name {
+      font-size: clamp(36px, 3.4vw, 56px);
+    }
+
+    :global(html.js) .pitch {
+      font-size: 18px;
     }
 
     :global(html.js) .pic {

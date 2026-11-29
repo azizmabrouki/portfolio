@@ -7,7 +7,7 @@ tags:
   - Modular monolith
 related: studiolabcloud
 where:
-  text: 'StudioLabCloud is built this way: one Laravel application, modules that talk through contracts, and one Python service split out for the assistant.'
+  text: 'StudioLabCloud is built this way: one Laravel application, deployed as one unit, whose modules talk through contracts.'
   label: See it in the diagram
   href: /projects/studiolabcloud/#diagram
 ---
@@ -48,7 +48,7 @@ I would extract a module into its own service when one of these becomes true, an
 2. It needs to scale, or to fail, independently of the rest.
 3. It needs a different runtime.
 
-The third one already happened in StudioLabCloud, in a small way. The support assistant relies on retrieval and language models, and that tooling lives in Python, not PHP. So it runs as its own Python service behind a handover contract, while everything else stays in one application.
+StudioLabCloud is ready for that day in a small way. The support assistant and its handover to a person live inside the application, behind a PHP contract, and the same surface already has a contract-first OpenAPI draft. If the assistant ever needs its own runtime, that draft becomes its API and nothing else has to change.
 
 That is the point of starting with modules. When a real reason to split shows up, the boundary is already there, and <mark>you split exactly one piece</mark>.
 

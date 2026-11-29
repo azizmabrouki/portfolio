@@ -5,7 +5,7 @@
  */
 
 export interface WorkSlot {
-  slot: 'A' | 'B' | 'C' | 'D';
+  slot: 'A' | 'B' | 'C' | 'D' | 'E';
   name: string;
   /** Shown in the index next to the name; omitted when `status` is set. */
   years?: string;
@@ -40,49 +40,50 @@ export const work: WorkSlot[] = [
     name: 'StudioLabCloud',
     years: '2026',
     pitch:
-      "A modular SaaS platform where StudioLab's French-speaking clients order cloud services, pay for them every month and get help.",
+      'The platform StudioLab sells its cloud services through: small businesses order, pay monthly and get help, instead of waiting for quotes by email or phone.',
     facts: [
       {
         label: 'My part',
-        text: 'Final-year project. I owned the whole chain, from architecture to deployment, alone with the product owner, and I keep it running as a freelancer.',
+        text: 'Final-year project, then freelance. Sole developer of the public site, client portal and back office, reviewed every sprint. Live since September 2026.',
       },
       {
         label: 'What it changed',
-        text: 'Shipped in 3 releases over 6 sprints: billing in several currencies where a replayed payment event is applied once, a support desk whose AI assistant hands over to a person, 609 automated tests and 25 OpenAPI specs.',
+        text: '8 paying customers and 22 payments by November 2026. 3 releases over 7 sprints: Stripe events applied once even when replayed, an assistant that hands over to a person, 1,214 automated tests.',
       },
     ],
-    builtWith: 'Laravel, Stripe, Python (RAG), Docker, Kubernetes, Grafana, CI/CD',
+    builtWith: 'Laravel, MySQL, Blade, Alpine.js, Tailwind CSS, Stripe, Docker Compose, GitLab CI',
     project: 'studiolabcloud',
     lights: [0, 1, 2, 3, 4],
     screen: 'Screenshot: StudioLabCloud',
     screenImage: '/shots/studiolabcloud/catalogue.webp',
     glance: {
-      role: 'Sole engineer, from architecture to deployment, with the product owner',
-      result: '3 releases over 6 sprints, 609 automated tests, and I still run it',
+      role: 'Sole developer, from design to production, reviewed by the product owner',
+      result: 'In production since September 2026, 1,214 automated tests, and I still maintain it',
     },
   },
   {
     slot: 'B',
     name: 'HMA4Tech',
-    years: '2024–25',
-    pitch: 'The back end of an AI platform that detects anomalies in plants: a secured Spring Boot API, containerized and tuned.',
+    years: '2025',
+    pitch:
+      'A prototype that spots anomalies in olive trees: a transfer-learning image model, run through ONNX, behind a Spring Boot API and a web interface.',
     facts: [
       {
         label: 'My part',
-        text: 'Full-stack engineer for a year, Dec 2024 to Dec 2025, in an agile startup team of AI engineers and developers. 10+ REST endpoints, JWT and role-based access.',
+        text: 'Eight-week internship, July to August 2025. Sole developer, working with an agronomist: I put the image model into the application, served its results through a secured API, and built the interface around it.',
       },
       {
-        label: 'What it changed',
-        text: 'About 40% fewer environment-related deployment issues once everything ran in containers, and average API responses 20–30% faster after query tuning.',
+        label: 'What it does',
+        text: 'The model’s detections reach users through a Spring Boot API with JWT and role-based access. Grafana dashboards watch the back end and the model’s health on the company server.',
       },
     ],
-    builtWith: 'Java, Spring Boot, Spring Security, JWT, PostgreSQL, Docker',
+    builtWith: 'Python, ONNX, Java, Spring Boot, Spring Security, PostgreSQL, Angular, Grafana',
     project: 'hma4tech',
     lights: [0, 3],
     hologram: true,
     glance: {
-      role: 'Full-stack engineer in an agile startup team, for a year',
-      result: 'A Spring Boot API secured with JWT and roles, containerized with Docker',
+      role: 'Sole developer, with an agronomist, for eight weeks',
+      result: 'An image model behind a secured Spring Boot API',
     },
     screen: 'Screenshot: HMA4Tech',
   },
@@ -91,9 +92,7 @@ export const work: WorkSlot[] = [
     name: 'This portfolio',
     years: '2026',
     pitch:
-      'The page you are scrolling: a 3D model of how I build, that still loads fast and reads completely without motion or JavaScript.',
-    pitchStill:
-      'The page you are reading: a model of how I build that loads fast and reads completely without motion or JavaScript. On a phone it trades the 3D world for this lighter page.',
+      'The site you are reading: designed and built from scratch, static and fast, fully readable without JavaScript, and blocked from merging if it scores under 95 on Lighthouse.',
     facts: [
       { label: 'My part', text: 'Design, code and deployment, alone. The code is public.' },
       {
@@ -101,7 +100,7 @@ export const work: WorkSlot[] = [
         text: 'A regression fails the build instead of reaching you: every pull request must pass four CI gates, including 95+ in all four Lighthouse categories, before Cloudflare deploys it.',
       },
     ],
-    builtWith: 'Astro, TypeScript, CSS 3D, GitHub Actions, Lighthouse CI, Cloudflare Workers',
+    builtWith: 'Astro, TypeScript, CSS, GitHub Actions, Lighthouse CI, Cloudflare Workers',
     project: 'this-portfolio',
     links: [{ label: 'Source on GitHub', href: 'https://github.com/azizmabrouki/portfolio' }],
     lights: [0, 2],
@@ -111,15 +110,34 @@ export const work: WorkSlot[] = [
     slot: 'D',
     name: 'Orbit',
     status: 'In progress',
-    // Placeholders: Orbit's description, status, stack and repository are still to be written.
-    pitch: 'My own internal developer platform: [one sentence on what it gives a developer].',
+    pitch:
+      'My own internal developer platform, in progress. The aim: a developer describes an app in one orbit.yaml file, and Orbit builds, scans, deploys and observes it, all on a laptop at no cost.',
     facts: [
-      { label: 'Where it stands', text: '[What works today, and what comes next.]' },
-      { label: 'My part', text: 'Personal project, built alone.' },
+      {
+        label: 'Where it stands',
+        text: 'Architecture defined in decision records; implementation in progress.',
+      },
+      { label: 'My part', text: 'Personal project, built alone. The code is public.' },
     ],
-    builtWith: "[Orbit's stack]",
-    links: [{ label: 'See it on GitHub', href: 'https://github.com/azizmabrouki' }],
+    builtWith: 'k3d and Helm so far; Argo CD, Trivy and a React portal on the roadmap',
+    links: [{ label: 'Source on GitHub', href: 'https://github.com/azizmabrouki/Orbit' }],
     lights: [1, 3],
     screen: 'Screenshot: Orbit',
+  },
+  {
+    slot: 'E',
+    name: 'Sofinrec',
+    years: '2023',
+    pitch:
+      'A meeting planner used by about 20 staff: a Spring Boot REST API and an Angular front end that schedule meetings and send the invitations by email.',
+    facts: [
+      {
+        label: 'My part',
+        text: 'Software developer intern, July to September 2023. I built it alone: the Spring Boot API, the Angular front end and the automatic email invitations.',
+      },
+    ],
+    builtWith: 'Java, Spring Boot, Angular, REST APIs',
+    lights: [3],
+    screen: 'Screenshot: Sofinrec',
   },
 ];

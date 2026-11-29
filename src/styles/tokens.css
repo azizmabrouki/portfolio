@@ -204,6 +204,7 @@
   --bar-bg: rgb(244 244 240 / 0.82);
 
   /* Type: Archivo's width axis carries the Swiss display face, so no new font. */
+  --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', serif; /* pull quotes: system fonts only */
   --stretch-display: 75%;
   --text-hero: clamp(46px, 14.2vw, 120px); /* phones and tablets: the longest line fills the width */
   --tracking-hero: -0.045em;
@@ -214,6 +215,6 @@
 
 @media (min-width: 1024px) {
   :root[data-look='swiss'] {
-    --text-hero: min(8.4vw, 12.5vh, 144px); /* the longest line fills 7 of 12 columns; short screens cap it */
+    --text-hero: min(8.4vw, 11.5vh, 144px); /* the longest line fills 7 of 12 columns; short screens cap it */
   }
 }

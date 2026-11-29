@@ -48,11 +48,6 @@ export const glossary: GlossaryTerm[] = [
     definition: 'A standard, machine-readable description of an HTTP API: its endpoints, inputs and responses.',
   },
   {
-    id: 'rag',
-    term: 'RAG',
-    definition: 'Retrieval-augmented generation: a language model answers from documents it looks up first, instead of from memory alone.',
-  },
-  {
     id: 'rbac',
     term: 'Role-based access control (RBAC)',
     definition: 'What a user may see and change depends on their role, not on who they are.',

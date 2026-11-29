@@ -14,7 +14,7 @@ export interface SiteConfig {
   shortName: string;
   /** The role sought, said first: titles, the hero, structured data. */
   role: string;
-  /** The ESPRIT degree title. Never "software architect": that is a senior title. */
+  /** The ESPRIT degree. Never "software architect" or "architecture engineer": banned titles (job-os evidence). */
   degree: string;
   description: string;
   locale: string;
@@ -45,10 +45,10 @@ export interface SiteConfig {
 export const site: SiteConfig = {
   name: 'Mohamed Aziz Mabrouki',
   shortName: 'Aziz Mabrouki',
-  role: 'Software engineer, heading for platform engineering',
-  degree: 'Software architecture engineer',
+  role: 'Full-stack engineer',
+  degree: 'Engineering degree in software engineering',
   description:
-    'Mohamed Aziz Mabrouki, software engineer in Tunis, heading for platform engineering. I build backend and product systems, with clear boundaries, tested delivery and cloud services.',
+    'Mohamed Aziz Mabrouki, full-stack engineer in Tunis. I build web products end to end: the interface, the API, the data and the deployment, with Laravel, Spring Boot, Angular, Docker and GitLab CI.',
   locale: 'en',
   city: 'Tunis',
   timeZone: 'Africa/Tunis',
@@ -75,5 +75,5 @@ export function mailto(subject: string = site.emailSubject): string {
   return `mailto:${site.links.email}?subject=${encodeURIComponent(subject).replace(/'/g, '%27')}`;
 }
 
-/** "© 2026 Mohamed Aziz Mabrouki · Software architecture engineer · Tunis": the degree title. */
-export const footerLine = `© ${new Date().getFullYear()} ${site.name} · ${site.degree} · ${site.city}`;
+/** "© 2026 Mohamed Aziz Mabrouki · Full-stack engineer · Tunis". */
+export const footerLine = `© ${new Date().getFullYear()} ${site.name} · ${site.role} · ${site.city}`;

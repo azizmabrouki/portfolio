@@ -89,12 +89,12 @@ export const system = {
     },
     {
       title: 'Test what matters',
-      body: 'Tests go where a bug would hurt most. StudioLabCloud shipped with **609 automated tests** and **25** OpenAPI specs describing its API.',
+      body: 'Tests go where a bug would hurt most. StudioLabCloud runs **1,214 automated tests** covering its business flows, its security rules and payments that must never be applied twice.',
       lights: [2],
     },
     {
-      title: 'Ship through CI/CD',
-      body: "Every change goes through a pipeline before anyone depends on it. StudioLabCloud ran on CI/CD, Kubernetes and Grafana; this site can't merge a change that scores **under 95** on Lighthouse.",
+      title: 'Nothing merges red',
+      body: "Every change goes through a pipeline before anyone depends on it. On StudioLabCloud, GitLab CI runs the tests, the style checks and a dependency audit on every push, and nothing merges until they pass. This site can't merge a change that scores **under 95** on Lighthouse.",
       lights: [0, 2, 4],
     },
   ] satisfies Principle[],
@@ -122,14 +122,15 @@ export const notesIntro = { heading: 'Notes' };
 
 export const contact = {
   lines: ['Last stop.', "Let's build yours."],
-  lede: "I'm looking for a junior engineer role where system design matters. Tell me what you are building and I'll reply within 48 hours.",
+  lede: "I'm looking for a junior full-stack engineer role. Tell me what you are building and I'll reply within 48 hours.",
   fields: [
-    { label: 'Looking for', value: 'Junior engineer, architecture track' },
-    { label: 'Based in', value: 'Tunis, open to abroad' },
+    { label: 'Looking for', value: 'Junior full-stack engineer' },
+    { label: 'Based in', value: 'Tunis, open to relocation' },
     { label: 'Reply', value: 'Within 48 hours' },
-    { label: 'Languages', value: 'French, English' },
+    { label: 'Languages', value: 'Arabic, French, English' },
+    { label: 'Available', value: 'Immediately' },
   ],
-  worksWith: ['Laravel', 'Spring Boot', 'Python', 'PostgreSQL', 'Docker', 'Kubernetes', 'CI/CD', 'Angular'],
+  worksWith: ['Laravel', 'Spring Boot', 'Angular', 'MySQL', 'PostgreSQL', 'Docker', 'GitLab CI', 'Python'],
 };
 
 /** "Lights up How it scales, What users touch", or "Every layer". */

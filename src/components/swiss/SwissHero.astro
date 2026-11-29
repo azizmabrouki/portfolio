@@ -31,6 +31,12 @@ import { hero } from '@/config/hero';
       </h1>
 
       <div class="body fade">
+        <figure class="quote">
+          <blockquote>
+            <p>“{hero.quote.text}”</p>
+          </blockquote>
+          <figcaption>— {hero.quote.by}</figcaption>
+        </figure>
         <p class="intro">{hero.intro}</p>
 
         <ul class="proof" aria-label="StudioLabCloud in numbers">
@@ -143,8 +149,39 @@ import { hero } from '@/config/hero';
 
   .body {
     display: grid;
-    gap: 20px;
-    max-width: 38rem;
+    gap: 16px;
+    max-width: 44rem;
+  }
+
+  /* A pull quote in the reader's own serif italic: no font to download. */
+  /* Quote and attribution on one line where they fit. */
+  .quote {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    margin: 0;
+  }
+
+  .quote figcaption {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .quote blockquote,
+  .quote p {
+    margin: 0;
+  }
+
+  .quote p {
+    color: var(--text-muted);
+    font-family: var(--font-serif);
+    font-size: clamp(20px, 1.7vw, 24px);
+    font-style: italic;
+    line-height: 1.35;
   }
 
   .intro {

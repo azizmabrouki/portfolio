@@ -6,15 +6,17 @@
 
 export const hero = {
   /** Who I am and what I'm after, said before the headline. */
-  kicker: 'Software engineer · Tunis',
-  headline: ['I design', 'systems that', 'stay up.'],
+  kicker: 'Full-stack engineer · Tunis',
+  headline: ['I build it,', 'ship it,', 'and run it.'],
+  /** Set in a serif italic above the intro, like a pull quote. */
+  quote: { text: 'Make it work, make it right, make it fast.', by: 'Kent Beck' },
   intro:
-    'Mohamed Aziz Mabrouki. I build backend and product systems, like a cloud-services platform with billing, support and an AI handover, and I care how they are structured, tested, shipped and run.',
-  /** Real numbers from StudioLabCloud, in place of the template's avatars. */
+    'Mohamed Aziz Mabrouki. I build web products end to end: the interface, the API behind it, the data, and the pipeline that ships it. Most recently, the platform a cloud provider sells through, in production since September 2026, with payments, a support desk and an assistant that hands over to a person.',
+  /** Real numbers from StudioLabCloud, in place of the template's avatars (job-os evidence registry). */
   proof: [
-    { value: '609', label: 'automated tests' },
-    { value: '25', label: 'OpenAPI specs' },
-    { value: '3', label: 'releases in 6 sprints' },
+    { value: '1,214', label: 'automated tests' },
+    { value: '8', label: 'paying customers, Nov 2026' },
+    { value: '3', label: 'releases in 7 sprints' },
   ],
   cta: { label: 'Get in touch', href: '#contact' },
   work: { label: 'See the work', href: '#work' },
@@ -27,7 +29,7 @@ export const hero = {
     caption: 'Mohamed Aziz Mabrouki / Tunis',
   },
   /** The strip along the bottom of the hero: what I build with. */
-  stack: ['Laravel', 'Spring Boot', 'Stripe', 'PostgreSQL', 'Docker', 'Kubernetes', 'Grafana', 'Python', 'CI/CD', 'OpenAPI'],
+  stack: ['Laravel', 'Spring Boot', 'Angular', 'React', 'Tailwind CSS', 'Stripe', 'MySQL', 'PostgreSQL', 'Docker', 'GitLab CI'],
 };
 
 /** The v5 top bar: section anchors on the home page. */
