@@ -1,0 +1,225 @@
+---
+/**
+ * 02 How I work, rebuilt from uilora's "FAQ Timeline" (React, framer-motion): numbered
+ * steps on a vertical line, one open at a time.
+ *
+ * - Native <details> sharing one name: the browser keeps a single step open, keyboard and
+ *   screen readers work as they do anywhere, and no script is needed.
+ * - The heading stays in the left columns while the steps scroll past on wide screens.
+ * - Where supported, an opening step grows smoothly (::details-content); elsewhere it
+ *   simply opens.
+ */
+import SectionHead from './SectionHead.astro';
+import { system } from '@/config/home';
+import { approachSection } from '@/config/sections';
+import { rich } from '@/lib/rich';
+---
+
+<section class="section approach" id="approach" aria-labelledby="approach-title">
+  <div class="layout">
+    <div class="side">
+      <SectionHead
+        number={approachSection.number}
+        label={approachSection.label}
+        lines={approachSection.lines}
+        id="approach-title"
+      />
+    </div>
+
+    <ol class="steps">
+      {
+        system.principles.map((rule, i) => (
+          <li class="step">
+            <details name="approach" open={i === 0}>
+              <summary>
+                <span class="dot" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span class="title">{rule.title}</span>
+                <span class="sign" aria-hidden="true" />
+              </summary>
+              <div class="answer">
+                <p set:html={rich(rule.body)} />
+                {rule.link && (
+                  <a class="go" href={rule.link.href}>
+                    {rule.link.label}
+                  </a>
+                )}
+              </div>
+            </details>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .layout {
+    display: grid;
+    gap: 0 clamp(40px, 6vw, 96px);
+  }
+
+  .steps {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  /* The line joining the numbers, through the middle of the dots. */
+  .steps::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 23px;
+    width: 1px;
+    background: var(--line-strong);
+  }
+
+  .step {
+    border-bottom: 1px solid var(--line);
+  }
+
+  summary {
+    position: relative;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 24px;
+    align-items: center;
+    gap: 20px;
+    min-height: 96px;
+    padding: 20px 0;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .dot {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--bg);
+    font-size: 14px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background var(--dur-fast),
+      color var(--dur-fast);
+  }
+
+  .title {
+    font-size: clamp(26px, 2.8vw, 40px);
+    font-weight: 800;
+    font-stretch: var(--stretch-display);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-transform: uppercase;
+    transition: color var(--dur-fast);
+  }
+
+  /* A plus that turns into a minus. */
+  .sign {
+    position: relative;
+    width: 24px;
+    height: 24px;
+  }
+
+  .sign::before,
+  .sign::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 24px;
+    height: 2px;
+    margin-top: -1px;
+    background: currentColor;
+    transition: transform 300ms var(--ease-out);
+  }
+
+  .sign::after {
+    transform: rotate(90deg);
+  }
+
+  details[open] .sign::after {
+    transform: rotate(0deg);
+  }
+
+  summary:hover .title {
+    color: var(--red-text);
+  }
+
+  details[open] .dot {
+    border-color: var(--red);
+    background: var(--red);
+    color: var(--on-red);
+  }
+
+  .answer {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    padding: 0 44px 32px 68px;
+  }
+
+  .answer p {
+    margin: 0;
+    max-width: 38rem;
+    color: var(--text-soft);
+    font-size: 18px;
+    line-height: 1.55;
+  }
+
+  /* Smooth opening where the browser can animate to an automatic height. */
+  @supports (interpolate-size: allow-keywords) {
+    .steps {
+      interpolate-size: allow-keywords;
+    }
+
+    details::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition:
+        block-size 450ms var(--ease-out),
+        content-visibility 450ms allow-discrete;
+    }
+
+    details[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .layout {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: start;
+    }
+
+    .side {
+      position: sticky;
+      top: 120px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    details::details-content,
+    .sign::before,
+    .sign::after {
+      transition: none;
+    }
+  }
+</style>

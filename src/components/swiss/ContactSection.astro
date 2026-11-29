@@ -1,0 +1,254 @@
+---
+/**
+ * 05 Contact and the page footer, rebuilt from uilora's "Image Reveal Footer" (React,
+ * framer-motion, next/image): on ink, the ways to reach me set large; pointing at one
+ * brings up my portrait, which follows the pointer.
+ *
+ * - The portrait only exists for a mouse (hover and a fine pointer) with motion allowed; it
+ *   is decoration, hidden from screen readers, and every link works without it.
+ * - The template's newsletter field became the facts a recruiter asks first.
+ * - The section redefines the colour tokens for ink, so shared pieces (the section head,
+ *   .go links) read correctly on it. Contrast on #111: text 17.1:1, muted 7.9:1, red 5.2:1.
+ */
+import SectionHead from './SectionHead.astro';
+import { contact } from '@/config/home';
+import { contactSection } from '@/config/sections';
+import { hero } from '@/config/hero';
+import { site, mailto, footerLine } from '@/config/site';
+
+const ways = [
+  { label: 'Email', detail: site.links.email, href: mailto() },
+  { label: 'LinkedIn', detail: 'mohamed-aziz-mabrouki', href: site.links.linkedin },
+  { label: 'GitHub', detail: 'azizmabrouki', href: site.links.github },
+  { label: 'CV', detail: 'PDF', href: site.links.cv },
+].filter((way) => way.href);
+---
+
+<footer class="section contact" id="contact" aria-labelledby="contact-title" data-reveal>
+  <SectionHead number={contactSection.number} label={contactSection.label} lines={contactSection.lines} id="contact-title" />
+
+  <div class="layout">
+    <div class="reach">
+      <p class="lede">{contact.lede}</p>
+      <ul class="ways">
+        {
+          ways.map((way) => (
+            <li>
+              <a class="way" href={way.href} data-reveal-link>
+                <span class="way-label">{way.label}</span>
+                <span class="cap way-detail">{way.detail}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <dl class="facts">
+      {
+        contact.fields.map((field) => (
+          <div>
+            <dt class="cap">{field.label}</dt>
+            <dd>{field.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+
+  <div class="base">
+    <p>{footerLine}</p>
+    <a href={contactSection.source.href}>{contactSection.source.label}</a>
+    <a href="#">{contactSection.top} ↑</a>
+  </div>
+
+  <img class="float" src={hero.shot.src} alt="" width="240" height="240" loading="lazy" decoding="async" aria-hidden="true" />
+</footer>
+
+<script>
+  // The portrait follows the pointer while it is over one of the links. Mouse and motion only.
+  const root = document.querySelector<HTMLElement>('[data-reveal]');
+  const ok = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  if (root && ok.matches) {
+    root.addEventListener('pointermove', (event) => {
+      root.style.setProperty('--px', `${event.clientX}px`);
+      root.style.setProperty('--py', `${event.clientY}px`);
+    });
+    for (const link of root.querySelectorAll('[data-reveal-link]')) {
+      link.addEventListener('pointerenter', () => root.toggleAttribute('data-showing', true));
+      link.addEventListener('pointerleave', () => root.toggleAttribute('data-showing', false));
+    }
+  }
+</script>
+
+<style>
+  .contact {
+    --text: #f4f4f0;
+    --text-soft: #d9d9d3;
+    --text-muted: #a8a8a1;
+    --red-text: #ff5533;
+    --line-strong: #f4f4f0;
+    --line: rgb(244 244 240 / 0.18);
+    --focus: 3px solid #ff5533;
+    position: relative;
+    padding-bottom: 32px;
+    background: var(--ink-fill);
+    color: var(--text);
+  }
+
+  .contact ::selection {
+    background: var(--red);
+    color: var(--on-red);
+  }
+
+  .layout {
+    display: grid;
+    gap: 56px clamp(40px, 6vw, 96px);
+  }
+
+  .reach {
+    display: grid;
+    gap: 32px;
+  }
+
+  .lede {
+    max-width: 36rem;
+    margin: 0;
+    color: var(--text-soft);
+    font-size: var(--text-lede);
+    line-height: 1.5;
+  }
+
+  .ways {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .ways li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .way {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 24px;
+    padding: 14px 0;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 300ms;
+  }
+
+  .way-label {
+    font-size: clamp(48px, 7vw, 104px);
+    font-weight: 800;
+    font-stretch: var(--stretch-display);
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    text-transform: uppercase;
+  }
+
+  .way-label::after {
+    content: ' ↗';
+    color: var(--red-text);
+    font-size: 0.5em;
+    vertical-align: 0.6em;
+  }
+
+  .way-detail {
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .way:hover,
+  .way:focus-visible {
+    color: var(--text);
+  }
+
+  .facts {
+    display: grid;
+    align-content: start;
+    gap: 0;
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .facts div {
+    display: grid;
+    gap: 4px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .facts dd {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  /* ---- Base line ---- */
+
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    margin-top: clamp(72px, 10vw, 144px);
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  .base p {
+    margin: 0 auto 0 0;
+  }
+
+  .base a {
+    color: var(--text);
+  }
+
+  .base a:hover {
+    color: var(--red-text);
+  }
+
+  /* ---- The portrait that follows the pointer ---- */
+
+  .float {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 30;
+    display: none;
+    width: 240px;
+    height: 240px;
+    object-fit: cover;
+    pointer-events: none;
+    opacity: 0;
+    filter: grayscale(1);
+    transform: translate(calc(var(--px, 0px) + 24px), calc(var(--py, 0px) - 120px)) scale(0.6);
+    transition:
+      opacity 250ms,
+      transform 450ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .float {
+      display: block;
+    }
+  }
+
+  [data-showing] .float {
+    opacity: 1;
+    transform: translate(calc(var(--px, 0px) + 24px), calc(var(--py, 0px) - 120px)) scale(1);
+  }
+
+  @media (min-width: 1024px) {
+    .layout {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+    }
+  }
+</style>

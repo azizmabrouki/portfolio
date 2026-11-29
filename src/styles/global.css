@@ -376,3 +376,47 @@ html.still-anim :is([data-reveal='card'], [data-reveal='row'])[data-in] {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ---- v5 sections ---- */
+
+/* Every section below the v5 hero: a black rule on top, the same inside edge. */
+.section {
+  padding: clamp(72px, 10vw, 144px) var(--pad);
+  border-top: 1px solid var(--line-strong);
+}
+
+/* A small uppercase label: facts, dates, captions. */
+.cap {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* A link with an arrow that moves when pointed at. */
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--target);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.go::after {
+  content: '→';
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.go:hover {
+  color: var(--red-text);
+}
+
+.go:hover::after {
+  transform: translateX(4px);
+}

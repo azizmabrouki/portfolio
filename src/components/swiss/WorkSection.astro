@@ -1,0 +1,382 @@
+---
+/**
+ * 01 Work, rebuilt from uilora's "Elastic Grid" (React, framer-motion): the projects as
+ * panels side by side, one open and the others folded to a vertical label. Pointing at a
+ * panel or pressing its label opens it.
+ *
+ * - Wide screens with JavaScript (html.js, 1024 px and up): the folding panels. The open
+ *   panel's content is laid out at its open width all the time (container query units),
+ *   so text never reflows while a panel grows.
+ * - Phones, tablets and no JavaScript: the same panels stacked, every word visible.
+ * - Square corners and hairlines instead of the original's rounded cards; the picture is
+ *   grey until pointed at, like the hero's.
+ */
+import SectionHead from './SectionHead.astro';
+import { work } from '@/config/work';
+import { workSection } from '@/config/sections';
+import { getProjects } from '@/lib/content';
+
+const published = new Set((await getProjects()).filter((p) => !p.data.draft).map((p) => p.id));
+---
+
+<section class="section work" id="work" aria-labelledby="work-title">
+  <SectionHead number={workSection.number} label={workSection.label} lines={workSection.lines} id="work-title" />
+
+  <div class="panels" data-panels>
+    {
+      work.map((item, i) => {
+        const shot = workSection.shots[item.slot];
+        const id = `work-${item.slot.toLowerCase()}`;
+        return (
+          <article class="panel" data-panel data-active={i === 0 ? '' : undefined} aria-labelledby={`${id}-name`}>
+            <button class="tab" type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`${id}-body`}>
+              <span class="tab-slot">{item.slot}</span>
+              <span class="tab-name">{item.name}</span>
+            </button>
+
+            <div class="body" id={`${id}-body`}>
+              <div class="copy">
+                <p class="cap">
+                  <span class="slot">{item.slot}</span> · {item.years ?? item.status}
+                </p>
+                <h3 class="name" id={`${id}-name`} tabindex="-1">
+                  {item.name}
+                </h3>
+                <p class="pitch">{item.pitch}</p>
+                <dl class="facts">
+                  {item.facts.map((fact) => (
+                    <div>
+                      <dt class="cap">{fact.label}</dt>
+                      <dd>{fact.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p class="stack">
+                  <span class="cap">Built with</span> {item.builtWith}
+                </p>
+                <div class="links">
+                  {item.project && published.has(item.project) && (
+                    <a class="go" href={`/projects/${item.project}/`}>
+                      {workSection.caseStudy}
+                    </a>
+                  )}
+                  {item.links?.map((link) => (
+                    <a class="go" href={link.href}>
+                      {link.label}
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <div class:list={['pic', { letter: !shot }]} aria-hidden={shot ? undefined : 'true'}>
+                {shot ? (
+                  <img
+                    src={shot.src}
+                    width={shot.width}
+                    height={shot.height}
+                    alt={shot.alt}
+                    loading="lazy"
+                    decoding="async"
+                    style={shot.position ? `object-position:${shot.position}` : undefined}
+                  />
+                ) : (
+                  <span>{item.slot}</span>
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+</section>
+
+<script>
+  // Open one panel, fold the others. Mouse: on pointing. Keyboard and touch: the label button,
+  // then focus moves to the panel's heading so the reader lands on what just opened.
+  for (const root of document.querySelectorAll<HTMLElement>('[data-panels]')) {
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    const open = (panel: HTMLElement) => {
+      for (const other of panels) {
+        const on = other === panel;
+        other.toggleAttribute('data-active', on);
+        other.querySelector('.tab')?.setAttribute('aria-expanded', String(on));
+      }
+    };
+    for (const panel of panels) {
+      panel.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse') open(panel);
+      });
+      panel.querySelector('.tab')?.addEventListener('click', () => {
+        open(panel);
+        panel.querySelector<HTMLElement>('.name')?.focus({ preventScroll: true });
+      });
+    }
+  }
+</script>
+
+<style>
+  /* ---- Stacked: phones, tablets, no JavaScript ---- */
+
+  .panels {
+    container-type: inline-size;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .panel {
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .tab {
+    display: none;
+  }
+
+  .body {
+    display: grid;
+    gap: 28px;
+    padding: 32px 0 48px;
+  }
+
+  .copy {
+    display: grid;
+    align-content: start;
+    gap: 18px;
+  }
+
+  .slot {
+    color: var(--red-text);
+  }
+
+  .name {
+    margin: 0;
+    font-size: clamp(40px, 4.4vw, 68px);
+    font-weight: 800;
+    font-stretch: var(--stretch-display);
+    letter-spacing: -0.035em;
+    line-height: 0.9;
+    text-transform: uppercase;
+  }
+
+  .name:focus {
+    outline: none;
+  }
+
+  .pitch {
+    margin: 0;
+    max-width: 40rem;
+    font-size: var(--text-lede);
+    line-height: 1.45;
+  }
+
+  .facts {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+  }
+
+  .facts div {
+    display: grid;
+    gap: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  dd {
+    margin: 0;
+    max-width: 40rem;
+    color: var(--text-soft);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .stack {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+  }
+
+  .pic {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.04);
+    transition:
+      filter 700ms var(--ease-out),
+      transform 1400ms var(--ease-out);
+  }
+
+  .panel:hover .pic img {
+    filter: none;
+    transform: scale(1.03);
+  }
+
+  /* A slot without a picture shows only words when stacked. */
+  .pic.letter {
+    display: none;
+  }
+
+  .pic.letter span {
+    position: absolute;
+    right: -0.06em;
+    bottom: -0.2em;
+    font-size: clamp(240px, 30cqw, 520px);
+    font-weight: 800;
+    font-stretch: var(--stretch-display);
+    line-height: 1;
+    color: var(--bg);
+  }
+
+  /* Tablets: words and picture side by side. */
+  @media (min-width: 768px) {
+    .body {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 40px;
+    }
+
+    .pic {
+      aspect-ratio: auto;
+      min-height: 100%;
+    }
+
+    .pic.letter {
+      display: block;
+    }
+  }
+
+  /* ---- Folding panels: wide screens with JavaScript ---- */
+
+  @media (min-width: 1024px) {
+    :global(html.js) .panels {
+      display: flex;
+      height: clamp(620px, 78vh, 760px);
+      border: 1px solid var(--line-strong);
+    }
+
+    :global(html.js) .panel {
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      overflow: hidden;
+      border-bottom: 0;
+      transition: flex-grow 700ms var(--ease-out);
+    }
+
+    :global(html.js) .panel + .panel {
+      border-left: 1px solid var(--line-strong);
+    }
+
+    :global(html.js) .panel[data-active] {
+      flex-grow: 10;
+    }
+
+    /* The folded label: the slot letter at the top, the name reading upwards. */
+    :global(html.js) .tab {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 24px 0;
+      border: 0;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition:
+        opacity 300ms,
+        background var(--dur-fast);
+    }
+
+    :global(html.js) .tab:hover {
+      background: var(--red);
+      color: var(--on-red);
+    }
+
+    :global(html.js) .tab:focus-visible {
+      outline-offset: -6px;
+    }
+
+    .tab-slot {
+      font-size: 28px;
+      font-weight: 800;
+      font-stretch: var(--stretch-display);
+    }
+
+    .tab-name {
+      font-size: 20px;
+      font-weight: 800;
+      font-stretch: var(--stretch-display);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    :global(html.js) .panel[data-active] .tab {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* Laid out at the open width (10 of 13 shares) whether open or not. */
+    :global(html.js) .body {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: calc(100cqw * 10 / 13);
+      padding: clamp(28px, 3vw, 44px);
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 300ms,
+        visibility 0s 300ms;
+    }
+
+    :global(html.js) .panel[data-active] .body {
+      opacity: 1;
+      visibility: visible;
+      transition:
+        opacity 500ms 200ms,
+        visibility 0s;
+    }
+
+    :global(html.js) .copy {
+      gap: 14px;
+      overflow: auto;
+    }
+
+    :global(html.js) .pic {
+      min-height: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel,
+    .body,
+    .tab,
+    .pic img {
+      transition: none !important;
+    }
+
+    .panel:hover .pic img {
+      transform: none;
+    }
+  }
+</style>

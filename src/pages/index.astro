@@ -1,11 +1,17 @@
 ---
 /**
  * The v5 home page, in the Swiss look (tokens.css, data-look="swiss").
- * The base layout: top bar and hero. Sections are added below the hero one by one.
+ * Top bar, hero, then 01 Work, 02 How I work, 03 Experience, 04 Notes and 05 Contact,
+ * which is also the page footer.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SwissBar from '@/components/swiss/SwissBar.astro';
 import SwissHero from '@/components/swiss/SwissHero.astro';
+import WorkSection from '@/components/swiss/WorkSection.astro';
+import ApproachSection from '@/components/swiss/ApproachSection.astro';
+import ExperienceSection from '@/components/swiss/ExperienceSection.astro';
+import NotesSection from '@/components/swiss/NotesSection.astro';
+import ContactSection from '@/components/swiss/ContactSection.astro';
 import { site } from '@/config/site';
 
 // Structured data: tells search engines who the site is about.
@@ -28,5 +34,10 @@ const person = {
   <SwissBar />
   <main id="main">
     <SwissHero />
+    <WorkSection />
+    <ApproachSection />
+    <ExperienceSection />
+    <NotesSection />
   </main>
+  <ContactSection />
 </BaseLayout>
