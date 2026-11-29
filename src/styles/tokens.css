@@ -166,3 +166,52 @@
   --wire: #9a9da4;
   --flap: #dcd8cf;
 }
+
+/* ---- v5: Swiss ----
+ * Set on <html> as data-look="swiss" by pages built for v5; it wins over both themes.
+ * Off-white paper, near-black ink and one red. Bright red (#ff3300) is only a surface under
+ * black text (5.7:1): as text on paper it is 3.3:1, so red text uses the deep red.
+ */
+:root[data-look='swiss'] {
+  color-scheme: light;
+
+  --bg: #f4f4f0;
+  --surface: #e6e6e1; /* the picture panel */
+  --text: #111111; /* 17.1:1 on --bg */
+  --text-body: #111111;
+  --text-soft: #2b2b28;
+  --text-muted: #55554f; /* 6.8:1 on --bg */
+  --text-faint: #5c5c56; /* 6.1:1 on --bg */
+
+  --red: #ff3300; /* surfaces only: the stack strip, hovered buttons */
+  --red-text: #c42800; /* 5.2:1 on --bg, large type and accents */
+  --on-red: #000000; /* 5.7:1 on --red */
+  --ink-fill: #111111; /* the primary button */
+  --on-ink: #ffffff; /* 18.9:1 on --ink-fill */
+
+  /* The old names other pages read, mapped onto the Swiss set. */
+  --gold: var(--red-text);
+  --gold-fill: var(--red);
+  --gold-hover: var(--red);
+  --text-on-gold: var(--on-red);
+  --gold-wash: rgb(255 51 0 / 0.14);
+  --blue: #111111; /* links are ink, underlined */
+  --focus: 3px solid var(--red-text);
+
+  --line: rgb(17 17 17 / 0.12);
+  --line-soft: rgb(17 17 17 / 0.06);
+  --line-strong: #111111;
+  --bar-bg: rgb(244 244 240 / 0.82);
+
+  /* Type: Archivo's width axis carries the Swiss display face, so no new font. */
+  --stretch-display: 75%;
+  --text-hero: clamp(46px, 14.2vw, 120px); /* phones and tablets: the longest line fills the width */
+  --tracking-hero: -0.045em;
+  --dur-reveal: 1100ms;
+}
+
+@media (min-width: 1024px) {
+  :root[data-look='swiss'] {
+    --text-hero: min(8.4vw, 12.5vh, 144px); /* the longest line fills 7 of 12 columns; short screens cap it */
+  }
+}

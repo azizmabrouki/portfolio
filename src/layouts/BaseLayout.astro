@@ -15,6 +15,8 @@ interface Props {
   imageAlt?: string;
   /** No canonical URL (the 404, which Cloudflare serves with a 404 status, so it is never indexed). */
   noCanonical?: boolean;
+  /** v5 pages pass 'swiss': its tokens win over the dark and light themes (tokens.css). */
+  look?: 'swiss';
 }
 
 const {
@@ -25,6 +27,7 @@ const {
   image = '/og-image.png',
   imageAlt = `${site.name}, ${site.role.charAt(0).toLowerCase()}${site.role.slice(1)}, ${site.city}.`,
   noCanonical = false,
+  look,
 } = Astro.props;
 const pageTitle = title ? `${title} · ${site.name}` : `${site.name} — ${site.role}`;
 // Canonical and og:url need the real production URL, so they only render once `site` is set.
@@ -34,7 +37,7 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url).href;
 ---
 
 <!doctype html>
-<html lang={site.locale}>
+<html lang={site.locale} data-look={look}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,7 +45,7 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url).href;
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#07080B" />
+    <meta name="theme-color" content={look === 'swiss' ? '#F4F4F0' : '#07080B'} />
     <meta name="generator" content={Astro.generator} />
 
     <meta property="og:type" content={type} />
