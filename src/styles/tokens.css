@@ -207,6 +207,8 @@
   --stretch-display: 75%;
   --text-hero: clamp(46px, 14.2vw, 120px); /* phones and tablets: the longest line fills the width */
   --tracking-hero: -0.045em;
+  --text-section: clamp(44px, 8vw, 112px); /* section headings */
+  --pad: clamp(24px, 4.4vw, 64px); /* inside edge of every section */
   --dur-reveal: 1100ms;
 }
 

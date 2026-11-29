@@ -6,8 +6,8 @@
  * - Seven columns of type on the left, five of picture on the right, hairlines between.
  * - The headline lines rise from behind their own edge; the rules draw in; the rest fades
  *   up. CSS animations only, so nothing waits on a script and nothing is hidden without one.
- * - The picture is grey until pointed at or focused, then in colour (a CSS filter, where
- *   the original used a WebGL plane for the same effect).
+ * - The portrait is grey until pointed at, then in colour (a CSS filter, where the
+ *   original used a WebGL plane for the same effect).
  * - The red strip lists the stack and scrolls; it stops on hover and with reduced motion.
  */
 import { hero } from '@/config/hero';
@@ -52,7 +52,7 @@ import { hero } from '@/config/hero';
       </div>
     </div>
 
-    <a class="shot" href={hero.shot.href}>
+    <figure class="shot">
       <span class="rule" aria-hidden="true"></span>
       <img
         src={hero.shot.src}
@@ -62,10 +62,8 @@ import { hero } from '@/config/hero';
         loading="eager"
         decoding="async"
       />
-      <span class="caption">
-        {hero.shot.caption} <span aria-hidden="true">→</span>
-      </span>
-    </a>
+      <figcaption class="caption">{hero.shot.caption}</figcaption>
+    </figure>
   </div>
 
   <div class="strip">
@@ -80,7 +78,6 @@ import { hero } from '@/config/hero';
 
 <style>
   .hero {
-    --pad: clamp(24px, 4.4vw, 64px);
     position: relative;
     display: flex;
     flex-direction: column;
@@ -233,6 +230,7 @@ import { hero } from '@/config/hero';
     position: relative;
     display: block;
     min-height: 56svh;
+    margin: 0;
     overflow: hidden;
     background: var(--surface);
     color: var(--text);
@@ -244,21 +242,16 @@ import { hero } from '@/config/hero';
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 30%;
+    object-position: 50% 20%; /* keeps the face in frame when the column is wide and short */
     filter: grayscale(1) contrast(1.04);
     transition:
       filter 700ms var(--ease-out),
       transform 1400ms var(--ease-out);
   }
 
-  .shot:hover img,
-  .shot:focus-visible img {
+  .shot:hover img {
     filter: none;
     transform: scale(1.04);
-  }
-
-  .shot:focus-visible {
-    outline-offset: -6px;
   }
 
   .rule {
@@ -387,8 +380,7 @@ import { hero } from '@/config/hero';
       transition: filter 200ms;
     }
 
-    .shot:hover img,
-    .shot:focus-visible img {
+    .shot:hover img {
       transform: none;
     }
 

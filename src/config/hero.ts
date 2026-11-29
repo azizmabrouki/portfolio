@@ -18,15 +18,13 @@ export const hero = {
   ],
   cta: { label: 'Get in touch', href: '#contact' },
   work: { label: 'See the work', href: '#work' },
-  /** The picture on the right: grey until pointed at or focused, then in colour. */
+  /** The picture on the right: grey until pointed at, then in colour. */
   shot: {
-    // Cropped from handover.webp to the assistant's panel, so it fits a tall column.
-    src: '/shots/studiolabcloud/assistant.webp',
-    width: 570,
-    height: 820,
-    alt: 'StudioLabCloud’s assistant hands a refund request over to a person and opens ticket 5.',
-    caption: 'StudioLabCloud / The assistant hands over',
-    href: '/projects/studiolabcloud/',
+    src: '/portrait.webp',
+    width: 1254,
+    height: 1254,
+    alt: 'Portrait of Mohamed Aziz Mabrouki in a black jacket and white shirt.',
+    caption: 'Mohamed Aziz Mabrouki / Tunis',
   },
   /** The strip along the bottom of the hero: what I build with. */
   stack: ['Laravel', 'Spring Boot', 'Stripe', 'PostgreSQL', 'Docker', 'Kubernetes', 'Grafana', 'Python', 'CI/CD', 'OpenAPI'],
