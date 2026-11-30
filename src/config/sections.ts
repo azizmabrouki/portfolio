@@ -12,12 +12,14 @@ export const workSection = {
   /** Each slot's picture: screenshots where they can be shown, drawings where they can't. */
   shots: {
     A: {
-      src: '/shots/studiolabcloud/dashboard.webp',
-      width: 1600,
-      height: 900,
-      alt: 'StudioLabCloud client dashboard in French: account health, upcoming renewals, a help card, and four services with their usage, cycle and next renewal.',
-      /** Starts after the sidebar: the greeting, account health and the first services. */
-      position: '22% 0%',
+      // Two crops of real screens, stacked to fit a tall panel (made from dashboard.webp
+      // and handover.webp): the client's services with their usage, and the assistant
+      // handing a refund over to a person. The full screens are in the case study.
+      src: '/shots/studiolabcloud/cover.webp',
+      width: 600,
+      height: 1000,
+      alt: 'Two StudioLabCloud screens in French. Above, two of a client’s services with their storage, disk and RAM usage, billing cycle and next renewal. Below, the assistant passes a refund request to an advisor and opens ticket 5.',
+      fit: 'contain',
     },
     B: {
       src: '/shots/hma4tech/olive.svg',

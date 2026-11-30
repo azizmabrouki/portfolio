@@ -68,7 +68,7 @@ const published = new Set((await getProjects()).filter((p) => !p.data.draft).map
                 </div>
               </div>
 
-              <div class:list={['pic', { letter: !shot }]} aria-hidden={shot ? undefined : 'true'}>
+              <div class:list={['pic', { letter: !shot, whole: shot?.fit === 'contain' }]} aria-hidden={shot ? undefined : 'true'}>
                 {shot ? (
                   <img
                     src={shot.src}
@@ -225,6 +225,15 @@ const published = new Set((await getProjects()).filter((p) => !p.data.draft).map
     transform: scale(1.03);
   }
 
+  /* Pictures shown whole keep their own shape when stacked, so a tall one stays readable. */
+  .pic.whole {
+    aspect-ratio: auto;
+  }
+
+  .pic.whole img {
+    height: auto;
+  }
+
   /* A slot without a picture shows only words when stacked. */
   .pic.letter {
     display: none;
@@ -251,6 +260,10 @@ const published = new Set((await getProjects()).filter((p) => !p.data.draft).map
     .pic {
       aspect-ratio: auto;
       min-height: 100%;
+    }
+
+    .pic.whole img {
+      height: 100%;
     }
 
     .pic.letter {
