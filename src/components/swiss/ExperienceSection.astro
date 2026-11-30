@@ -1,0 +1,256 @@
+---
+/**
+ * 03 Experience, rebuilt from uilora's "Minimal Timeline" (React, framer-motion): one row
+ * per role, newest first, with the years set large in grey that turns to ink when the row
+ * is pointed at. Under the roles, education and certificates in a plain list.
+ *
+ * Rows rise into view as they scroll in, with CSS scroll-driven animations where the
+ * browser has them; elsewhere, and with reduced motion, they are simply there.
+ */
+import SectionHead from './SectionHead.astro';
+import { roles, route } from '@/config/experience';
+import { experienceSection } from '@/config/sections';
+import { rich } from '@/lib/rich';
+import { getProjects } from '@/lib/content';
+
+/** "Dec 2024 – Dec 2025" → "2024–25"; "Jul – Sep 2023" → "2023". */
+const years = (period: string): string => {
+  const found = period.match(/\d{4}/g) ?? [];
+  const first = found[0] ?? '';
+  const last = found[found.length - 1] ?? first;
+  return first === last ? first : `${first}–${last.slice(2)}`;
+};
+
+const newestFirst = [...roles].reverse();
+const milestones = route.filter((stop) => !stop.role);
+const published = new Set((await getProjects()).filter((p) => !p.data.draft).map((p) => p.id));
+---
+
+<section class="section experience" id="experience" aria-labelledby="experience-title">
+  <SectionHead
+    number={experienceSection.number}
+    label={experienceSection.label}
+    lines={experienceSection.lines}
+    id="experience-title"
+  />
+
+  <ol class="roles">
+    {
+      newestFirst.map((role) => (
+        <li class="role">
+          <p class="years" aria-hidden="true">
+            {years(role.period)}
+          </p>
+          <div class="what">
+            <h3>
+              {role.role} <span class="at">· {role.company}</span>
+            </h3>
+            <p class="cap">
+              {role.period}
+              {role.mode && ` · ${role.mode}`}
+              {role.note && ` · ${role.note}`}
+            </p>
+            <ul class="highlights">
+              {role.highlights.map((line) => (
+                <li set:html={rich(line)} />
+              ))}
+            </ul>
+            <p class="stack">{role.stack.join(' · ')}</p>
+            {role.caseStudy && published.has(role.caseStudy) && (
+              <a class="go" href={`/projects/${role.caseStudy}/`}>
+                Case study
+              </a>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <h3 class="more cap">{experienceSection.more}</h3>
+  <ul class="milestones">
+    {
+      milestones.map((stop) => (
+        <li>
+          <span class="when">{stop.when}</span>
+          <span class="stop">{stop.stop}</span>
+          <span class="detail">{stop.detail}</span>
+          {stop.proof?.href ? (
+            <a class="go" href={stop.proof.href}>
+              {stop.proof.label}
+            </a>
+          ) : (
+            <span />
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .roles {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .role {
+    display: grid;
+    gap: 8px 48px;
+    padding: clamp(32px, 4vw, 56px) 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .years {
+    margin: 0;
+    color: var(--text-faint);
+    font-size: clamp(64px, 9vw, 128px);
+    font-weight: 800;
+    font-stretch: var(--stretch-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    line-height: 0.85;
+    transition: color 500ms var(--ease-out);
+  }
+
+  .role:hover .years {
+    color: var(--text);
+  }
+
+  .what {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
+    transition: transform 400ms var(--ease-out);
+  }
+
+  .role:hover .what {
+    transform: translateX(8px);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: clamp(24px, 2.4vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .at {
+    color: var(--red-text);
+  }
+
+  .highlights {
+    display: grid;
+    gap: 8px;
+    max-width: 44rem;
+    margin: 4px 0 0;
+    padding: 0 0 0 1.1em;
+    color: var(--text-soft);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .highlights li::marker {
+    color: var(--red-text);
+  }
+
+  .stack {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* ---- Education and certificates ---- */
+
+  .more {
+    margin: clamp(56px, 7vw, 96px) 0 16px;
+  }
+
+  .milestones {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .milestones li {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 4px 24px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 16px;
+  }
+
+  .when {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stop {
+    font-weight: 700;
+  }
+
+  .detail {
+    grid-column: 2;
+    color: var(--text-muted);
+  }
+
+  .milestones .go {
+    grid-column: 2;
+    min-height: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .role {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: start;
+    }
+
+    .milestones li {
+      grid-template-columns: 4.5rem minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
+    }
+
+    .detail,
+    .milestones .go {
+      grid-column: auto;
+    }
+
+    .milestones .go {
+      justify-self: end;
+    }
+  }
+
+  /* Rows rise in as they scroll into view. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .role {
+        animation: rise-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(32px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .years,
+    .what {
+      transition: none;
+    }
+
+    .role:hover .what {
+      transform: none;
+    }
+  }
+</style>

@@ -1,168 +1,83 @@
 /*
  * Design tokens: the only place colours, type, spacing and motion are defined.
- * Components read these custom properties and never hard-code values, except inside the
- * 3D world, whose shading is drawing, not theme (see components/home/world.html).
+ * Components read these custom properties and never hard-code values.
  *
- * Two themes: dark (the default) and light, chosen with the sun / crescent switch in the top
- * bar and set on <html> as data-theme before first paint. Every text colour passes WCAG AA
- * (4.5:1) on every surface it is used on, in both themes: the lowest pairs are --text-faint
- * on a lit plate (dark, 4.9:1) and --green on a hovered row (light, 4.6:1).
- *
- * Gold has two tokens: --gold-fill for surfaces that carry dark text (buttons, badges, the
- * "Your team" row), and --gold for gold text, lines and glows. They are the same in dark;
- * in light, gold text is a deep amber, because #FFB547 on off-white is 1.6:1.
+ * The Swiss look: off-white paper, near-black ink and one red. Bright red (#ff3300) is only
+ * ever a surface under black text (5.7:1); as text on paper it would be 3.3:1, so red text
+ * uses the deep red (5.2:1). Contrast ratios are noted next to every text colour.
  */
 
 :root {
-  color-scheme: dark;
-
-  /* Surfaces, darkest first */
-  --bg: #07080b;
-  --surface-sunk: #0b0c10; /* diagram frame */
-  --surface-board: #0c0e12; /* departures board, live model */
-  --surface: #0f1115; /* cards, list rows */
-  --surface-readout: #101217;
-  --surface-raised: #111318; /* panels, board rows, tags */
-  --surface-button: #14161c;
-  --surface-open: #16181e; /* an opened board row */
-  --surface-hover: #171a21;
-  --surface-current: #1a1c22; /* the board row being read */
-  --surface-button-hover: #1c1f27;
-  --surface-blue: #10141c; /* contracts and services I built, definitions */
-  --surface-gold: #17150f; /* where a decision lives */
-  --surface-plate: #14171d; /* the flat plates of the still page */
-  --surface-plate-lit: #2a2112;
-  --surface-down: #2a1512; /* a server that is down */
-
-  /* Text */
-  --text: #edeae3; /* 17.2:1 on --bg */
-  --text-body: #d8d6d0;
-  --text-soft: #c9cac6;
-  --text-muted: #a7a9ae;
-  --text-faint: #8c8f97; /* labels; 6.2:1 on --bg, 4.9:1 on a lit plate */
-  --text-on-gold: #07080b;
-
-  /* Colour with a job */
-  --gold: #ffb547; /* emphasis: the current thing, numbers. 11.4:1 */
-  --gold-fill: #ffb547; /* surfaces under dark text: primary buttons, badges */
-  --gold-hover: #ffc870;
-  --gold-wash: rgb(255 181 71 / 0.16); /* <mark> */
-  --gold-line: rgb(255 181 71 / 0.55);
-  --blue: #8fb4ff; /* links, focus, contracts. 9.7:1 */
-  --blue-label: #a9bfea;
-  --blue-wash: rgb(143 180 255 / 0.05);
-  --blue-line: rgb(143 180 255 / 0.35);
-  --green: #7fd6a8; /* arrived, up, healed. 11.5:1 */
-  --red: #f2826a; /* down. 7.8:1 */
-
-  /* Lines */
-  --line: rgb(255 255 255 / 0.1);
-  --line-soft: rgb(255 255 255 / 0.06);
-  --line-strong: rgb(255 255 255 / 0.16);
-  --line-text: rgb(237 234 227 / 0.45);
-  --line-faint: rgb(255 255 255 / 0.08);
-  --line-chevron: rgb(237 234 227 / 0.35);
-  --plate-edge: rgb(255 255 255 / 0.14);
-  --plate-drop: rgb(0 0 0 / 0.55);
-  --gold-glow: rgb(255 181 71 / 0.35);
-
-  /* Top bar, pipeline and board details */
-  --bar-bg: rgb(7 8 11 / 0.92);
-  --bar-bg-strong: rgb(7 8 11 / 0.94);
-  --overlay: rgb(15 17 21 / 0.9);
-  --stage-idle: #8b8e95;
-  --stage-square: #2a2d35;
-  --track: #22252c;
-  --chevron: #4a4e58;
-  --wire: #4a4d55;
-  --flap: #1b1e25;
-
-  /* Type: Archivo, one variable file (weight and width axes) */
-  --font: var(--font-archivo), 'Helvetica Neue', Arial, sans-serif;
-  --tracking-display: -0.035em;
-  --text-h1: clamp(50px, 7vw, 112px);
-  --text-h2: clamp(42px, 4.8vw, 76px);
-  --text-h3: clamp(34px, 3.4vw, 54px);
-  --text-lede: clamp(18px, 1.45vw, 21px);
-  --text-body-size: 17px;
-  --text-small: 15px;
-  --text-label: 14px;
-
-  /* Layout */
-  --wrap: 1360px;
-  --gutter: clamp(20px, 3.2vw, 48px);
-  --bar-h: 64px;
-  --target: 44px; /* smallest touch target */
-
-  /* Focus */
-  --focus: 3px solid var(--blue);
-  --focus-offset: 4px;
-
-  /* Motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-io: cubic-bezier(0.76, 0, 0.24, 1);
-  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --dur-fast: 180ms;
-}
-
-/* ---- Light ---- */
-
-:root[data-theme='light'] {
   color-scheme: light;
 
-  --bg: #f6f4ef;
-  --surface-sunk: #efece6;
-  --surface-board: #eae6de;
-  --surface: #edeae3;
-  --surface-readout: #efece6;
-  --surface-raised: #e7e3da;
-  --surface-button: #ffffff;
-  --surface-open: #e7e3da;
-  --surface-hover: #e2ded4;
-  --surface-current: #fff4e0;
-  --surface-button-hover: #fbf0dc;
-  --surface-blue: #e7edf9;
-  --surface-gold: #fbf0dc;
-  --surface-plate: #e2ded5;
-  --surface-plate-lit: #fbe6be;
-  --surface-down: #fbe2db;
+  /* ---- Paper ---- */
+  --bg: #f4f4f0;
+  --surface: #e6e6e1; /* picture panels, folded Work panels */
+  --surface-raised: #ebebe6; /* screenshot frames */
+  --surface-sunk: #ecece7; /* the diagram's frame */
 
-  --text: #14161b; /* 16.5:1 on --bg */
-  --text-body: #2b2e35;
-  --text-soft: #3b3e45;
-  --text-muted: #4d5058;
-  --text-faint: #5d6068; /* 5.7:1 on --bg, 4.7:1 on a hovered row */
-  --text-on-gold: #14161b; /* 10.3:1 on --gold-fill */
+  /* ---- Ink ---- */
+  --text: #111111; /* 17.1:1 on --bg */
+  --text-body: #111111;
+  --text-soft: #2b2b28; /* 13.6:1 on --bg */
+  --text-muted: #55554f; /* 6.8:1 on --bg */
+  --text-faint: #5c5c56; /* 6.1:1 on --bg */
+  --ink-fill: #111111; /* primary buttons, slot badges, the Contact band */
+  --on-ink: #ffffff; /* 18.9:1 on --ink-fill */
 
-  --gold: #8a5000; /* 5.9:1 on --bg */
-  --gold-fill: #ffb547;
-  --gold-hover: #ffc870;
-  --gold-wash: rgb(255 181 71 / 0.3);
-  --gold-line: rgb(138 80 0 / 0.55);
-  --blue: #2852b0; /* 6.5:1 */
-  --blue-label: #2852b0;
-  --blue-wash: rgb(40 82 176 / 0.05);
-  --blue-line: rgb(40 82 176 / 0.35);
-  --green: #1c6e45;
-  --red: #a83a22;
+  /* ---- Red: the one colour ---- */
+  --red: #ff3300; /* surfaces only: the stack strip, hovered buttons, an open step */
+  --red-text: #c42800; /* 5.2:1 on --bg: accents, numbers, the headline's last line */
+  --on-red: #000000; /* 5.7:1 on --red */
+  --red-wash: rgb(255 51 0 / 0.14); /* <mark> */
 
-  --line: rgb(20 22 27 / 0.12);
-  --line-soft: rgb(20 22 27 / 0.08);
-  --line-strong: rgb(20 22 27 / 0.2);
-  --line-text: rgb(20 22 27 / 0.45);
-  --line-faint: rgb(20 22 27 / 0.08);
-  --line-chevron: rgb(20 22 27 / 0.35);
-  --plate-edge: rgb(20 22 27 / 0.16);
-  --plate-drop: rgb(60 50 30 / 0.18);
-  --gold-glow: rgb(255 181 71 / 0.45);
+  /* ---- Lines ---- */
+  --line-strong: #111111; /* section rules, frames */
+  --line: rgb(17 17 17 / 0.12);
+  --line-soft: rgb(17 17 17 / 0.06);
+  --line-faint: rgb(17 17 17 / 0.08);
+  --line-text: rgb(17 17 17 / 0.45); /* diagram arrows */
+  --bar-bg: rgb(244 244 240 / 0.82); /* the frosted top bar */
 
-  --bar-bg: rgb(246 244 239 / 0.92);
-  --bar-bg-strong: rgb(246 244 239 / 0.94);
-  --overlay: rgb(237 234 227 / 0.92);
-  --stage-idle: #5d6068;
-  --stage-square: #d8d4cb;
-  --track: #dcd8cf;
-  --chevron: #8a8d94;
-  --wire: #9a9da4;
-  --flap: #dcd8cf;
+  /* ---- The architecture diagram and the 404 drawing ---- */
+  --surface-blue: #ffffff; /* contracts and services I built */
+  --blue-line: #111111;
+  --blue-label: #111111;
+  --blue-wash: rgb(17 17 17 / 0.04);
+  --surface-gold: rgb(255 51 0 / 0.08); /* where a decision lives */
+  --gold-glow: rgb(255 51 0 / 0.35);
+  --surface-plate: #e2e2dc;
+  --plate-edge: rgb(17 17 17 / 0.16);
+  --plate-drop: rgb(0 0 0 / 0.12);
+
+  /* ---- Type: Archivo, one variable file; its width axis carries the condensed display face ---- */
+  --font: var(--font-archivo), 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', serif; /* pull quotes: system fonts only */
+  --stretch-display: 75%;
+  --tracking-hero: -0.045em;
+  --text-hero: clamp(46px, 14.2vw, 120px); /* phones and tablets: the longest line fills the width */
+  --text-section: clamp(44px, 8vw, 112px); /* section headings */
+  --text-h2: clamp(42px, 4.8vw, 76px); /* page headings in case studies */
+  --text-lede: clamp(18px, 1.45vw, 21px);
+  --text-body-size: 17px;
+
+  /* ---- Layout ---- */
+  --pad: clamp(24px, 4.4vw, 64px); /* inside edge of every section and page */
+  --gutter: clamp(20px, 3.2vw, 48px); /* the top bar's edge */
+  --target: 44px; /* smallest touch target */
+
+  /* ---- Focus ---- */
+  --focus: 3px solid var(--red-text);
+  --focus-offset: 4px;
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 180ms;
+  --dur-reveal: 1100ms;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --text-hero: min(8.4vw, 11.5vh, 144px); /* the longest line fills 7 of 12 columns; short screens cap it */
+  }
 }

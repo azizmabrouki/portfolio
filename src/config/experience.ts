@@ -1,17 +1,15 @@
 /**
- * The career, as the departures board on the home page ("The route so far"): one stop
- * per row, oldest first. Roles add a detail panel that opens from their row.
- * Highlights take the **metric** markup (lib/rich.ts). Mirrors the LinkedIn profile;
- * edit both together.
+ * 03 Experience: the roles (oldest first; the section shows them newest first) and the
+ * milestones listed under them. Every line follows the evidence registry
+ * (job-os/candidate/evidence.yaml). Highlights take the **metric** markup (lib/rich.ts).
  */
 
 export interface Role {
   company: string;
-  /** Shown in the panel's first line, before the period. */
   role: string;
   period: string;
   mode?: string;
-  /** Extra words at the end of the panel's first line. */
+  /** Extra words after the period. */
   note?: string;
   stack: string[];
   highlights: string[];
@@ -19,113 +17,96 @@ export interface Role {
   caseStudy?: string;
 }
 
-export type StopStatus = 'departed' | 'arrived' | 'on-time';
-
 export interface Stop {
   when: string;
   stop: string;
   detail: string;
-  status: StopStatus;
-  /** Company of the role whose panel opens from this row. */
+  /** The company of a role: the stop is a role, so it is not listed as a milestone. */
   role?: string;
-  /** A credential's proof link; without `href` it shows as a visible placeholder. */
+  /** A credential's proof link; shown only with an `href`. */
   proof?: { label: string; href?: string };
 }
 
 export const roles: Role[] = [
   {
     company: 'Sofinrec',
-    role: 'Full-stack engineer intern',
+    role: 'Software developer intern',
     period: 'Jul – Sep 2023',
-    mode: 'On-site',
     stack: ['Java', 'Spring Boot', 'Angular'],
     highlights: [
-      'Back-end business logic in Spring Boot, exposed as REST APIs to an Angular front end',
-      'Automated meeting scheduling and email notifications: **about 30% less** manual coordination',
-      'Email services that generate and send meeting invitations and summaries',
+      'Built alone a meeting planner used by about 20 staff',
+      'A Spring Boot REST API behind an Angular front end',
+      'Meeting invitations sent automatically by email',
     ],
   },
   {
     company: 'HMA4Tech',
-    role: 'Full-stack engineer, internship',
-    period: 'Dec 2024 – Dec 2025',
-    stack: ['Java', 'Spring Boot', 'Spring Security', 'PostgreSQL', 'Docker'],
+    role: 'Software engineering intern',
+    period: 'Jul – Aug 2025',
+    note: 'eight weeks',
+    stack: ['Python', 'ONNX', 'Java', 'Spring Boot', 'PostgreSQL', 'Angular', 'Grafana'],
     highlights: [
-      'Designed and built **10+** Spring Boot REST endpoints for the platform’s back end',
+      'Sole developer, with an agronomist, of a prototype that spots anomalies in olive trees',
+      'Put a transfer-learning image model, run through ONNX, into the application and served its results through a Spring Boot API',
       'Secured the API with JWT authentication and role-based access control',
-      'Containerized the back-end services with Docker: **about 40% fewer** environment-related deployment issues',
-      'Tuned PostgreSQL queries: average API response time down **20–30%**',
+      'Grafana dashboards for the back end and the model’s health, on the company server',
     ],
     caseStudy: 'hma4tech',
   },
   {
     company: 'StudioLab',
-    // Placeholder wording: the exact internship title is still to be confirmed.
-    role: 'Intern, final-year project',
-    period: 'Feb – Aug 2026',
-    mode: 'Hybrid',
-    note: 'built solo with the product owner',
-    stack: ['Laravel', 'PHP', 'Stripe', 'Python', 'Docker', 'Kubernetes', 'Grafana', 'CI/CD'],
+    role: 'Software engineering intern, final-year project',
+    period: 'Feb – Sep 2026',
+    note: 'sole developer',
+    stack: ['Laravel', 'PHP', 'MySQL', 'Blade', 'Alpine.js', 'Tailwind CSS', 'Stripe', 'Docker Compose', 'Nginx', 'GitLab CI'],
     highlights: [
-      'A modular monolith in Laravel, with explicit module contracts, DTOs and architecture decision records',
-      'Recurring Stripe billing in several currencies, with idempotent webhooks: a replayed event is applied once, covered by replay tests',
-      'Support ticketing, client messaging and video calls, plus a Python RAG assistant that hands over to a person',
-      '**609** automated tests, **25** OpenAPI specs, CI/CD, Kubernetes and Grafana; **3 releases** over 6 sprints',
+      'Built StudioLabCloud, the platform StudioLab sells its cloud services through: the public site, the client portal and the back office',
+      'In production since September 2026: **8** paying customers and **22** payments as of November 2026',
+      'Stripe payments whose events are stored once under a uniqueness constraint, so a replayed event is never applied twice, with replay tests',
+      'A support assistant that answers from the client’s account and help articles, rephrases with a local model, and hands refunds to a person',
+      '**1,214** automated tests, run by GitLab CI on every push; **3 releases** over 7 sprints, reviewed by the product owner',
     ],
     caseStudy: 'studiolabcloud',
+  },
+  {
+    company: 'StudioLab',
+    role: 'Software engineer, freelance',
+    period: 'Oct 2026 – now',
+    stack: ['Laravel', 'Stripe', 'Hosting provider API'],
+    highlights: [
+      'Kept on by StudioLab to maintain and improve StudioLabCloud',
+      'Standard offers now provision themselves, where support used to set each one up by hand',
+      'Live service metrics in the client dashboard, from the hosting provider’s API, refreshed every 15 seconds',
+    ],
   },
 ];
 
 export const route: Stop[] = [
-  { when: '2021', stop: 'ESPRIT, Tunis', detail: 'Engineering studies begin.', status: 'departed' },
-  { when: '2023', stop: 'Sofinrec', detail: 'Meeting planner for 20+ staff.', status: 'arrived', role: 'Sofinrec' },
+  { when: '2021', stop: 'ESPRIT, Tunis', detail: 'Engineering studies begin.' },
+  { when: '2023', stop: 'Sofinrec', detail: 'A meeting planner for about 20 staff.', role: 'Sofinrec' },
   {
     when: '2024',
-    stop: 'Cisco CCNA (SRWE)',
-    detail: 'Cisco Networking Academy',
-    status: 'arrived',
+    stop: 'Cisco CCNA: Switching, Routing and Wireless Essentials',
+    detail: 'Cisco Networking Academy course badge',
     proof: { label: 'Credly badge', href: 'https://www.credly.com/badges/2ad1de0f-d4fe-4e52-863b-0f301715123d' },
   },
   {
-    when: '2024',
+    when: '2025',
     stop: 'HMA4Tech',
-    detail: 'Back end of a plant-anomaly AI platform.',
-    status: 'arrived',
+    detail: 'An image model for olive-tree anomalies.',
     role: 'HMA4Tech',
   },
   {
     when: '2026',
-    stop: 'AWS Cloud Foundations',
-    detail: 'AWS Academy Graduate',
-    status: 'arrived',
-    // Placeholder: the proof link is still to be added.
-    proof: { label: '[Proof link]' },
+    stop: 'AWS Academy Cloud Foundations',
+    detail: 'Course badge',
   },
   {
     when: '2026',
     stop: 'StudioLab',
     detail: 'Final-year project: StudioLabCloud.',
-    status: 'arrived',
     role: 'StudioLab',
   },
-  { when: '2026', stop: 'Graduation, ESPRIT', detail: 'Engineer’s degree, architecture track.', status: 'arrived' },
-  // Freelance highlights are still to be written; the row has no panel until then.
-  { when: '2026', stop: 'Freelance, StudioLabCloud', detail: 'CI/CD, Kubernetes and Grafana.', status: 'on-time' },
+  { when: '2026', stop: 'Graduation, ESPRIT', detail: 'Engineering degree in software engineering, SAE option.' },
+  { when: '2026', stop: 'Freelance, StudioLab', detail: 'Maintaining and improving StudioLabCloud.', role: 'StudioLab' },
 ];
-
-/** The last row of the board: the visitor's team, linking to Contact. */
-export const nextStop = {
-  when: 'Next',
-  stop: 'Your team',
-  detail: 'Junior engineer, Tunisia or abroad.',
-  cta: { label: 'Book a seat', href: '#contact' },
-};
-
-export const statusLabel: Record<StopStatus, string> = {
-  departed: 'Departed',
-  arrived: 'Arrived',
-  'on-time': 'On time',
-};
-
-export const roleOf = (company: string | undefined): Role | undefined =>
-  company ? roles.find((role) => role.company === company) : undefined;

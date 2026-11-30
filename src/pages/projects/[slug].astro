@@ -258,7 +258,8 @@ const kicker = ['Case study', data.company, data.period].filter(Boolean).join(' 
   }
 
   .h1 {
-    font-size: clamp(56px, 9vw, 148px);
+    font-size: clamp(40px, 10.5vw, 148px); /* "StudioLabCloud" fits a 375 px phone */
+    overflow-wrap: anywhere;
   }
 
   .lede {
@@ -280,8 +281,10 @@ const kicker = ['Case study', data.company, data.period].filter(Boolean).join(' 
   .facts dt,
   .dl dt {
     font-weight: 600;
-    font-size: 14px;
-    color: var(--text-faint);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
   }
 
   .facts dd {
@@ -293,7 +296,7 @@ const kicker = ['Case study', data.company, data.period].filter(Boolean).join(' 
   .nums {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-    gap: 3px;
+    gap: 0 32px;
     padding-bottom: 96px;
   }
 
@@ -301,16 +304,17 @@ const kicker = ['Case study', data.company, data.period].filter(Boolean).join(' 
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 28px 24px;
-    background: var(--surface);
+    padding: 24px 0 8px;
+    border-top: 1px solid var(--line-strong);
   }
 
   .num b {
-    font-weight: 700;
+    font-weight: 800;
+    font-stretch: var(--stretch-display);
     font-size: clamp(64px, 7vw, 112px);
     letter-spacing: -0.04em;
     line-height: 0.9;
-    color: var(--gold);
+    color: var(--red-text);
   }
 
   .num span {
@@ -362,13 +366,13 @@ const kicker = ['Case study', data.company, data.period].filter(Boolean).join(' 
     padding: 0;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
-    gap: 3px;
+    gap: 0 32px;
   }
 
   .mlist li {
-    padding: 18px 20px 18px 40px;
+    padding: 18px 0 18px 22px;
     position: relative;
-    background: var(--surface);
+    border-top: 1px solid var(--line);
     font-size: 17px;
     line-height: 1.5;
   }
@@ -376,11 +380,11 @@ const kicker = ['Case study', data.company, data.period].filter(Boolean).join(' 
   .mlist li::before {
     content: '';
     position: absolute;
-    left: 20px;
+    left: 0;
     top: 27px;
     width: 7px;
     height: 7px;
-    background: var(--gold);
+    background: var(--red-text);
   }
 
   .diff {
@@ -427,10 +431,12 @@ const kicker = ['Case study', data.company, data.period].filter(Boolean).join(' 
   .story :global(h2) {
     grid-column: 1;
     margin: 0;
-    font-weight: 700;
-    font-size: clamp(28px, 2.6vw, 40px);
-    letter-spacing: -0.02em;
-    line-height: 1.05;
+    font-weight: 800;
+    font-stretch: var(--stretch-display);
+    font-size: clamp(30px, 3vw, 48px);
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    text-transform: uppercase;
   }
 
   .story :global(p) {
@@ -448,7 +454,7 @@ const kicker = ['Case study', data.company, data.period].filter(Boolean).join(' 
   }
 
   .story :global(p strong) {
-    color: var(--gold);
+    color: var(--red-text);
   }
 
   .sec {
@@ -473,15 +479,15 @@ const kicker = ['Case study', data.company, data.period].filter(Boolean).join(' 
   .decs {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    border-bottom: 1px solid var(--line-strong);
   }
 
   .dec {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
     gap: 20px 48px;
-    padding: 32px 28px;
-    background: var(--surface);
+    padding: 36px 0;
+    border-top: 1px solid var(--line-strong);
   }
 
   .dhead {
@@ -493,10 +499,12 @@ const kicker = ['Case study', data.company, data.period].filter(Boolean).join(' 
 
   .dhead h3 {
     margin: 0;
-    font-weight: 700;
-    font-size: clamp(26px, 2.4vw, 36px);
-    letter-spacing: -0.02em;
-    line-height: 1.1;
+    font-weight: 800;
+    font-stretch: var(--stretch-display);
+    font-size: clamp(28px, 2.8vw, 44px);
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    text-transform: uppercase;
   }
 
   .locate {
@@ -528,7 +536,7 @@ const kicker = ['Case study', data.company, data.period].filter(Boolean).join(' 
   }
 
   .dl .trade dt {
-    color: var(--gold);
+    color: var(--red-text);
   }
 
   .st-title {
@@ -545,9 +553,9 @@ const kicker = ['Case study', data.company, data.period].filter(Boolean).join(' 
   }
 
   .stack li {
-    padding: 10px 14px;
-    background: var(--surface-raised);
-    box-shadow: inset 0 0 0 1px var(--line);
+    padding: 10px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
     font-weight: 600;
     font-size: 16px;
   }
@@ -555,7 +563,7 @@ const kicker = ['Case study', data.company, data.period].filter(Boolean).join(' 
   .next {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
-    gap: 3px;
+    gap: 0 32px;
     padding-bottom: 120px;
   }
 
@@ -563,25 +571,27 @@ const kicker = ['Case study', data.company, data.period].filter(Boolean).join(' 
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding: 32px 28px;
-    background: var(--surface);
+    padding: 32px 0;
+    border-top: 1px solid var(--line-strong);
     text-decoration: none;
     color: var(--text);
     transition: background-color var(--dur-fast);
   }
 
   a.ncard:hover {
-    background: var(--surface-hover);
-    color: var(--text);
+    color: var(--red-text);
   }
 
   .ncard .t {
     display: flex;
     align-items: center;
     gap: 14px;
-    font-weight: 700;
-    font-size: clamp(28px, 3vw, 44px);
-    letter-spacing: -0.02em;
+    font-weight: 800;
+    font-stretch: var(--stretch-display);
+    font-size: clamp(32px, 3.4vw, 52px);
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    text-transform: uppercase;
   }
 
   .ncard p {

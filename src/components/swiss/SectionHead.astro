@@ -1,0 +1,62 @@
+---
+/**
+ * The head of every v5 section: a running number and a label on a hairline, then the
+ * heading in condensed capitals. The section itself draws the rule above (see .section).
+ */
+interface Props {
+  /** "01", "02"…: the section's place on the page; left out off the home page. */
+  number?: string;
+  label: string;
+  /** The heading, one string per line. */
+  lines: string[];
+  /** id of the <h2>, for the section's aria-labelledby. */
+  id: string;
+}
+
+const { number, label, lines, id } = Astro.props;
+---
+
+<header class="head">
+  <p class="meta">{number && <span class="num">{number}</span>} {label}</p>
+  <h2 class="heading" id={id}>
+    {lines.map((line) => <span>{line}</span>)}
+  </h2>
+</header>
+
+<style>
+  .head {
+    display: grid;
+    gap: clamp(20px, 3vw, 40px);
+    margin-bottom: clamp(40px, 6vw, 88px);
+  }
+
+  .meta {
+    display: flex;
+    gap: 14px;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .num {
+    color: var(--red-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .heading {
+    margin: 0;
+    font-size: var(--text-section);
+    font-weight: 800;
+    font-stretch: var(--stretch-display);
+    letter-spacing: var(--tracking-hero);
+    line-height: 0.88;
+    text-transform: uppercase;
+  }
+
+  .heading span {
+    display: block;
+  }
+</style>

@@ -1,0 +1,130 @@
+---
+/**
+ * 04 Notes: the newest notes as a typographic index, one row each: date, title and summary,
+ * reading time. Built by hand; no uilora component fitted a list this short. The whole row
+ * is the link.
+ */
+import SectionHead from './SectionHead.astro';
+import { notesSection } from '@/config/sections';
+import { getNotes, readingMinutes, shortDate } from '@/lib/content';
+
+const notes = (await getNotes()).slice(0, 4);
+---
+
+{
+  notes.length > 0 && (
+    <section class="section notes" id="notes" aria-labelledby="notes-title">
+      <SectionHead number={notesSection.number} label={notesSection.label} lines={notesSection.lines} id="notes-title" />
+
+      <ul class="list">
+        {notes.map((note) => (
+          <li>
+            <a class="row" href={`/notes/${note.id}/`}>
+              <time class="cap" datetime={note.data.date.toISOString()}>
+                {shortDate(note.data.date)}
+              </time>
+              <span class="text">
+                <span class="title">{note.data.title}</span>
+                <span class="summary">{note.data.summary}</span>
+              </span>
+              <span class="cap time">
+                {readingMinutes(note.body)} {notesSection.read}
+              </span>
+              <span class="arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .list li {
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 24px;
+    padding: 28px 0;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .text {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 10px;
+  }
+
+  .title {
+    font-size: clamp(28px, 3.4vw, 48px);
+    font-weight: 800;
+    font-stretch: var(--stretch-display);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-transform: uppercase;
+    transition: color var(--dur-fast);
+  }
+
+  .summary {
+    max-width: 40rem;
+    color: var(--text-soft);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .arrow {
+    display: none;
+    font-size: 40px;
+    line-height: 1;
+    transition: transform 300ms var(--ease-out);
+  }
+
+  .row:hover .title {
+    color: var(--red-text);
+  }
+
+  .row:hover .arrow {
+    transform: translateX(8px);
+  }
+
+  .row:focus-visible {
+    outline-offset: 4px;
+  }
+
+  @media (min-width: 1024px) {
+    .row {
+      grid-template-columns: 9rem minmax(0, 1fr) 8rem 3rem;
+      align-items: baseline;
+      gap: 32px;
+      padding: 36px 0;
+    }
+
+    .text {
+      grid-column: auto;
+    }
+
+    .arrow {
+      display: block;
+      justify-self: end;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row:hover .arrow {
+      transform: none;
+    }
+  }
+</style>

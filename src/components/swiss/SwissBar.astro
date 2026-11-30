@@ -1,0 +1,124 @@
+---
+/**
+ * The v5 top bar: name, section anchors and one button. Fixed, on frosted paper, with a
+ * hairline under it. On phones the anchors hide and the name and button stay.
+ * Off the home page the anchors point back to it (/#work…).
+ */
+import { nav } from '@/config/hero';
+import { site, mailto } from '@/config/site';
+
+interface Props {
+  /** False on case studies, notes and the 404. */
+  home?: boolean;
+}
+
+const { home = true } = Astro.props;
+const base = home ? '' : '/';
+---
+
+<header class="bar">
+  <a class="brand" href="/">{site.shortName}</a>
+  <nav aria-label="Sections">
+    <ul>
+      {
+        nav.map((item) => (
+          <li>
+            <a href={`${base}${item.href}`}>{item.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <a class="talk" href={mailto()}>Let’s talk</a>
+</header>
+
+<style>
+  .bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 14px var(--gutter);
+    border-bottom: 1px solid var(--line);
+    background: var(--bar-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    animation: drop 900ms var(--ease-out) both;
+  }
+
+  .brand {
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  ul {
+    display: none;
+    gap: clamp(20px, 3vw, 40px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  ul a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  ul a:hover {
+    color: var(--text);
+  }
+
+  .talk {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    padding: 0 22px;
+    border-radius: 999px;
+    background: var(--ink-fill);
+    color: var(--on-ink);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background var(--dur-fast),
+      color var(--dur-fast);
+  }
+
+  .talk:hover {
+    background: var(--red);
+    color: var(--on-red);
+  }
+
+  @media (min-width: 640px) {
+    ul {
+      display: flex;
+    }
+  }
+
+  @keyframes drop {
+    from {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar {
+      animation: none;
+    }
+  }
+</style>
