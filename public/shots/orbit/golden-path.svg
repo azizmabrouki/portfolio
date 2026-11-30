@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="170 120 460 580" width="460" height="580">
+  <!-- Orbit: the golden path as designed in its README. One manifest in, the platform does the rest, on a laptop. -->
+  <g font-family="Helvetica Neue, Arial, sans-serif" font-weight="700">
+
+    <!-- The one file a developer writes -->
+    <path d="M290 150 H490 L510 170 V212 H290 Z" fill="#ff3300" stroke="#111" stroke-width="3" />
+    <path d="M490 150 V170 H510" fill="none" stroke="#111" stroke-width="3" />
+    <text x="400" y="190" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" fill="#000">orbit.yaml</text>
+
+    <!-- What Orbit does with it -->
+    <g fill="none" stroke="#111" stroke-width="3">
+      <path d="M400 212 V246" />
+      <path d="M400 298 V326" />
+      <path d="M400 378 V406" />
+      <path d="M400 458 V486" />
+      <path d="M400 538 V566" />
+    </g>
+    <g fill="#111">
+      <path d="M392 238 L400 250 L408 238 Z" />
+      <path d="M392 318 L400 330 L408 318 Z" />
+      <path d="M392 398 L400 410 L408 398 Z" />
+      <path d="M392 478 L400 490 L408 478 Z" />
+      <path d="M392 558 L400 570 L408 558 Z" />
+    </g>
+    <g fill="#f4f4f0" stroke="#111" stroke-width="3">
+      <rect x="290" y="250" width="220" height="48" />
+      <rect x="290" y="330" width="220" height="48" />
+      <rect x="290" y="410" width="220" height="48" />
+      <rect x="290" y="490" width="220" height="48" />
+    </g>
+    <g font-size="19" letter-spacing="2" fill="#111" text-anchor="middle">
+      <text x="400" y="281">BUILD</text>
+      <text x="400" y="361">SCAN</text>
+      <text x="400" y="441">DEPLOY</text>
+      <text x="400" y="521">OBSERVE</text>
+    </g>
+    <g font-size="14" fill="#55554f">
+      <text x="222" y="279" text-anchor="end">01</text>
+      <text x="222" y="359" text-anchor="end">02</text>
+      <text x="222" y="439" text-anchor="end">03</text>
+      <text x="222" y="519" text-anchor="end">04</text>
+    </g>
+
+    <!-- All of it on one laptop -->
+    <rect x="320" y="572" width="160" height="72" fill="#111" />
+    <rect x="330" y="582" width="140" height="52" fill="#f4f4f0" />
+    <text x="400" y="615" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" fill="#111">k3d</text>
+    <path d="M296 644 H504 L520 660 H280 Z" fill="#111" />
+  </g>
+</svg>

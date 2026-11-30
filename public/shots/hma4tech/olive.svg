@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="110 120 580 560" width="580" height="560">
+  <!-- HMA4Tech: an olive branch seen through an image model, one leaf boxed as an anomaly. Drawn for the portfolio; not a screenshot. -->
+  <defs>
+    <path id="leaf" d="M0 0 C40 -20 120 -20 170 0 C120 20 40 20 0 0 Z" />
+  </defs>
+
+  <!-- Viewfinder corners: the camera's frame -->
+  <g fill="none" stroke="#111" stroke-width="4" stroke-linecap="square">
+    <path d="M176 212 V176 H212" />
+    <path d="M588 176 H624 V212" />
+    <path d="M624 588 V624 H588" />
+    <path d="M212 624 H176 V588" />
+  </g>
+
+  <!-- Branch -->
+  <path d="M250 640 C330 520 420 380 560 200" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" />
+
+  <!-- Leaves: paper fill, ink outline, a midrib each -->
+  <g fill="#f4f4f0" stroke="#111" stroke-width="3" stroke-linejoin="round">
+    <g transform="translate(290 585) rotate(-160)"><use href="#leaf" /><path d="M6 0 H160" fill="none" /></g>
+    <g transform="translate(340 515) rotate(-15)"><use href="#leaf" /><path d="M6 0 H160" fill="none" /></g>
+    <g transform="translate(390 440) rotate(-150)"><use href="#leaf" /><path d="M6 0 H160" fill="none" /></g>
+    <g transform="translate(510 280) rotate(-140)"><use href="#leaf" /><path d="M6 0 H160" fill="none" /></g>
+    <g transform="translate(560 200) rotate(-60)"><use href="#leaf" /><path d="M6 0 H160" fill="none" /></g>
+    <!-- The leaf the model flags: spots on it -->
+    <g transform="translate(450 360) rotate(-20)">
+      <use href="#leaf" />
+      <path d="M6 0 H160" fill="none" />
+      <g fill="#111" stroke="none">
+        <circle cx="72" cy="-6" r="6" />
+        <circle cx="96" cy="5" r="4.5" />
+        <circle cx="118" cy="-3" r="5.5" />
+        <circle cx="84" cy="8" r="3" />
+      </g>
+    </g>
+  </g>
+
+  <!-- Olives -->
+  <g fill="#111">
+    <ellipse cx="318" cy="548" rx="13" ry="17" transform="rotate(-25 318 548)" />
+    <ellipse cx="418" cy="458" rx="12" ry="16" transform="rotate(-25 418 458)" />
+  </g>
+
+  <!-- The model's detection -->
+  <rect x="436" y="280" width="190" height="112" fill="none" stroke="#ff3300" stroke-width="5" />
+  <rect x="436" y="244" width="124" height="36" fill="#ff3300" />
+  <text x="449" y="269" font-family="Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="1.5" fill="#000">ANOMALY</text>
+</svg>
