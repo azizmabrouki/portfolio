@@ -1,41 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="150 150 520 520" width="520" height="520">
-  <!-- Sofinrec: a week of meetings, and the invitation that goes out by email. Drawn for the portfolio; not a screenshot. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <!-- Sofinrec: a week of meetings, and the invitation that goes out by email. A drawing, not a screenshot. -->
   <g font-family="Helvetica Neue, Arial, sans-serif" font-weight="700">
-
     <!-- The week -->
-    <rect x="170" y="170" width="460" height="430" fill="#f4f4f0" stroke="#111" stroke-width="3" />
-    <rect x="170" y="170" width="460" height="50" fill="#111" />
+    <rect x="70" y="120" width="460" height="560" fill="#f4f4f0" stroke="#111" stroke-width="3" />
+    <rect x="70" y="120" width="460" height="52" fill="#111" />
     <g font-size="17" letter-spacing="2" fill="#f4f4f0" text-anchor="middle">
-      <text x="216" y="201">MON</text>
-      <text x="308" y="201">TUE</text>
-      <text x="400" y="201">WED</text>
-      <text x="492" y="201">THU</text>
-      <text x="584" y="201">FRI</text>
+      <text x="116" y="153">MON</text><text x="208" y="153">TUE</text><text x="300" y="153">WED</text><text x="392" y="153">THU</text><text x="484" y="153">FRI</text>
     </g>
-    <g stroke="rgb(17 17 17 / 0.14)" stroke-width="2">
-      <path d="M170 270 H630 M170 320 H630 M170 370 H630 M170 420 H630 M170 470 H630 M170 520 H630 M170 570 H630" />
-    </g>
-    <g stroke="#111" stroke-width="2">
-      <path d="M262 220 V600 M354 220 V600 M446 220 V600 M538 220 V600" />
-    </g>
+    <path d="M70 228 H530 M70 284 H530 M70 340 H530 M70 396 H530 M70 452 H530 M70 508 H530 M70 564 H530 M70 620 H530 M70 676 H530" stroke="rgb(17 17 17 / 0.14)" stroke-width="2" />
+    <path d="M162 172 V680 M254 172 V680 M346 172 V680 M438 172 V680" stroke="#111" stroke-width="2" />
 
-    <!-- Meetings -->
-    <g fill="#111">
-      <rect x="178" y="236" width="76" height="70" />
-      <rect x="270" y="326" width="76" height="50" />
-      <rect x="454" y="426" width="76" height="60" />
-      <rect x="546" y="296" width="76" height="50" />
-      <rect x="270" y="476" width="76" height="70" />
-      <rect x="454" y="246" width="76" height="40" />
+    <!-- Meetings, and the one being scheduled now in red -->
+    <g>
+      <rect x="78" y="188" width="76" height="84" fill="#111" /><rect x="170" y="300" width="76" height="56" fill="#111" /><rect x="354" y="412" width="76" height="72" fill="#111" /><rect x="446" y="244" width="76" height="56" fill="#111" /><rect x="170" y="472" width="76" height="84" fill="#111" /><rect x="354" y="188" width="76" height="44" fill="#111" /><rect x="78" y="528" width="76" height="56" fill="#111" /><rect x="446" y="472" width="76" height="96" fill="#111" />
     </g>
-    <!-- The one being scheduled now -->
-    <rect x="362" y="276" width="76" height="100" fill="#ff3300" stroke="#111" stroke-width="2" />
+    <rect x="262" y="244" width="76" height="112" fill="#ff3300" stroke="#111" stroke-width="2" />
 
     <!-- The invitation, sent by email -->
-    <g transform="translate(500 548)">
-      <rect width="140" height="92" fill="#f4f4f0" stroke="#111" stroke-width="3" />
-      <path d="M0 0 L70 52 L140 0" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" />
-      <circle cx="140" cy="0" r="16" fill="#ff3300" stroke="#111" stroke-width="3" />
+    <g transform="translate(400 616)">
+      <rect width="150" height="98" fill="#f4f4f0" stroke="#111" stroke-width="3" />
+      <path d="M0 0 L75 56 L150 0" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" />
+      <circle cx="150" cy="0" r="17" fill="#ff3300" stroke="#111" stroke-width="3" />
     </g>
   </g>
 </svg>
