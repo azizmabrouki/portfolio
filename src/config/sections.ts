@@ -12,12 +12,12 @@ export const workSection = {
   /** Pictures for the slots that have one, larger than the 3D world's screens. */
   shots: {
     A: {
-      src: '/shots/studiolabcloud/order.webp',
+      src: '/shots/studiolabcloud/dashboard.webp',
       width: 1600,
-      height: 1000,
-      alt: 'StudioLabCloud cart: three monthly services, prices before and after VAT, and a Stripe checkout button.',
-      /** The cart is on the right of the screenshot. */
-      position: '100% 50%',
+      height: 900,
+      alt: 'StudioLabCloud client dashboard in French: account health, upcoming renewals, a help card, and four services with their usage, cycle and next renewal.',
+      /** Starts after the sidebar: the greeting, account health and the first services. */
+      position: '22% 0%',
     },
   } as Record<string, { src: string; width: number; height: number; alt: string; position?: string }>,
   caseStudy: 'Read the case study',
