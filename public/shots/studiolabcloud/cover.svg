@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 880" width="600" height="880">
+  <!-- StudioLabCloud: StudioLab's flask holding a cloud (the brand and the product in one mark), and
+       what clients now do themselves instead of asking for a quote: order, pay monthly, get help.
+       A drawing, not a screenshot; the empty strip at the bottom is for the caption tab; the real screens are in the case study. -->
+  <g stroke="#111" stroke-linejoin="round" stroke-linecap="round">
+
+    <!-- The flask -->
+    <path d="M255 128 V258 L120 552 Q106 596 152 596 H448 Q494 596 480 552 L345 258 V128" fill="#f4f4f0" stroke-width="5" />
+    <rect x="236" y="104" width="128" height="24" fill="#f4f4f0" stroke-width="5" />
+    <!-- Measuring marks on the neck -->
+    <path d="M255 168 H280 M255 198 H272 M255 228 H280" fill="none" stroke-width="3" />
+
+    <!-- What it holds: the cloud, rising out of the liquid -->
+    <path d="M178 438 H422 L480 552 Q494 596 448 596 H152 Q106 596 120 552 Z" fill="#111" stroke-width="5" />
+    <path d="M200 446 C166 446 164 392 210 388 C210 344 268 328 290 358 C306 318 374 322 378 372 C418 370 428 446 398 446 Z" fill="#ff3300" stroke-width="6.5" transform="translate(300 412) scale(0.76) translate(-296 -400)" />
+    <!-- Bubbles -->
+    <g fill="#f4f4f0" stroke-width="3">
+      <circle cx="262" cy="304" r="9" />
+      <circle cx="300" cy="270" r="6" />
+      <circle cx="330" cy="318" r="7" />
+      <circle cx="244" cy="520" r="6" />
+      <circle cx="352" cy="500" r="8" />
+    </g>
+  </g>
+
+  <!-- What clients do themselves now -->
+  <g fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Order: a cart -->
+    <path d="M86 650 H100 L110 690 H152 L160 664 H104" />
+    <circle cx="116" cy="704" r="6" fill="#111" />
+    <circle cx="146" cy="704" r="6" fill="#111" />
+    <!-- Pay monthly: a renewing cycle -->
+    <path d="M318 662 A26 26 0 1 0 322 690" />
+    <path d="M309 659 L320 662 L314 672" />
+    <!-- Get help: a speech bubble -->
+    <path d="M440 650 H508 V690 H470 L456 704 V690 H440 Z" />
+    <!-- Arrows between the steps -->
+    <path d="M190 678 H228 M220 670 L228 678 L220 686" />
+    <path d="M364 678 H402 M394 670 L402 678 L394 686" />
+  </g>
+  <text x="300" y="687" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" fill="#111">€</text>
+  <g fill="#111">
+    <circle cx="460" cy="670" r="3.5" />
+    <circle cx="474" cy="670" r="3.5" />
+    <circle cx="488" cy="670" r="3.5" />
+  </g>
+  <g font-family="Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="1.5" fill="#111" text-anchor="middle">
+    <text x="124" y="750">ORDER</text>
+    <text x="300" y="750">PAY MONTHLY</text>
+    <text x="474" y="750">GET HELP</text>
+  </g>
+</svg>

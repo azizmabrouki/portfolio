@@ -8,8 +8,10 @@
  *   panel's content is laid out at its open width all the time (container query units),
  *   so text never reflows while a panel grows.
  * - Phones, tablets and no JavaScript: the same panels stacked, every word visible.
- * - Square corners and hairlines instead of the original's rounded cards; the picture is
- *   grey until pointed at, like the hero's.
+ * - Square corners and hairlines instead of the original's rounded cards.
+ * - One picture per project, treated like the hero's portrait: flush against the panel's
+ *   edges, grey until pointed at, a caption tab in its lower corner. Screenshots fill the
+ *   frame (cover); drawings are shown whole (contain) and say they are drawings.
  */
 import SectionHead from './SectionHead.astro';
 import { work } from '@/config/work';
@@ -68,7 +70,11 @@ const published = new Set((await getProjects()).filter((p) => !p.data.draft).map
                 </div>
               </div>
 
-              <div class:list={['pic', { letter: !shot }]} aria-hidden={shot ? undefined : 'true'}>
+              <figure
+                class:list={['pic', { letter: !shot, whole: shot?.fit === 'contain' }]}
+                aria-hidden={shot ? undefined : 'true'}
+                style={shot?.background ? `background:${shot.background}` : undefined}
+              >
                 {shot ? (
                   <img
                     src={shot.src}
@@ -77,12 +83,13 @@ const published = new Set((await getProjects()).filter((p) => !p.data.draft).map
                     alt={shot.alt}
                     loading="lazy"
                     decoding="async"
-                    style={shot.position ? `object-position:${shot.position}` : undefined}
+                    style={[shot.position && `object-position:${shot.position}`, shot.fit && `object-fit:${shot.fit}`].filter(Boolean).join(';') || undefined}
                   />
                 ) : (
                   <span>{item.slot}</span>
                 )}
-              </div>
+                {shot?.caption && <figcaption class="caption">{shot.caption}</figcaption>}
+              </figure>
             </div>
           </article>
         );
@@ -205,9 +212,27 @@ const published = new Set((await getProjects()).filter((p) => !p.data.draft).map
 
   .pic {
     position: relative;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 4 / 5;
+    margin: 0;
     overflow: hidden;
     background: var(--surface);
+  }
+
+  /* The caption tab, as on the hero's portrait. */
+  .caption {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 1;
+    max-width: calc(100% - 24px);
+    padding: 10px 14px;
+    border-top: 1px solid var(--line-strong);
+    border-right: 1px solid var(--line-strong);
+    background: var(--bg);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 
   .pic img {
@@ -223,6 +248,15 @@ const published = new Set((await getProjects()).filter((p) => !p.data.draft).map
   .panel:hover .pic img {
     filter: none;
     transform: scale(1.03);
+  }
+
+  /* Pictures shown whole keep their own shape when stacked, so a tall one stays readable. */
+  .pic.whole {
+    aspect-ratio: auto;
+  }
+
+  .pic.whole img {
+    height: auto;
   }
 
   /* A slot without a picture shows only words when stacked. */
@@ -251,6 +285,10 @@ const published = new Set((await getProjects()).filter((p) => !p.data.draft).map
     .pic {
       aspect-ratio: auto;
       min-height: 100%;
+    }
+
+    .pic.whole img {
+      height: 100%;
     }
 
     .pic.letter {
@@ -337,10 +375,11 @@ const published = new Set((await getProjects()).filter((p) => !p.data.draft).map
 
     /* Laid out at the open width (10 shares of 9 + n) whether open or not. */
     :global(html.js) .body {
+      --bp: clamp(28px, 3vw, 44px);
       position: absolute;
       inset: 0 auto 0 0;
       width: calc(100cqw * 10 / (9 + var(--n)));
-      padding: clamp(28px, 3vw, 44px);
+      padding: var(--bp);
       grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
       opacity: 0;
       visibility: hidden;
@@ -370,8 +409,11 @@ const published = new Set((await getProjects()).filter((p) => !p.data.draft).map
       font-size: 18px;
     }
 
+    /* The picture runs to the panel's top, right and bottom edges, a hairline on its left. */
     :global(html.js) .pic {
       min-height: 0;
+      margin: calc(-1 * var(--bp)) calc(-1 * var(--bp)) calc(-1 * var(--bp)) 0;
+      border-left: 1px solid var(--line-strong);
     }
   }
 

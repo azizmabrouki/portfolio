@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 880" width="600" height="880">
+  <!-- Sofinrec: a week of meetings, and the invitation that goes out by email. A drawing, not a screenshot; the empty strip at the bottom is for the caption tab. -->
+  <g font-family="Helvetica Neue, Arial, sans-serif" font-weight="700">
+    <!-- The week -->
+    <rect x="70" y="120" width="460" height="560" fill="#f4f4f0" stroke="#111" stroke-width="3" />
+    <rect x="70" y="120" width="460" height="52" fill="#111" />
+    <g font-size="17" letter-spacing="2" fill="#f4f4f0" text-anchor="middle">
+      <text x="116" y="153">MON</text><text x="208" y="153">TUE</text><text x="300" y="153">WED</text><text x="392" y="153">THU</text><text x="484" y="153">FRI</text>
+    </g>
+    <path d="M70 228 H530 M70 284 H530 M70 340 H530 M70 396 H530 M70 452 H530 M70 508 H530 M70 564 H530 M70 620 H530 M70 676 H530" stroke="rgb(17 17 17 / 0.14)" stroke-width="2" />
+    <path d="M162 172 V680 M254 172 V680 M346 172 V680 M438 172 V680" stroke="#111" stroke-width="2" />
+
+    <!-- Meetings, and the one being scheduled now in red -->
+    <g>
+      <rect x="78" y="188" width="76" height="84" fill="#111" /><rect x="170" y="300" width="76" height="56" fill="#111" /><rect x="354" y="412" width="76" height="72" fill="#111" /><rect x="446" y="244" width="76" height="56" fill="#111" /><rect x="170" y="472" width="76" height="84" fill="#111" /><rect x="354" y="188" width="76" height="44" fill="#111" /><rect x="78" y="528" width="76" height="56" fill="#111" /><rect x="446" y="472" width="76" height="96" fill="#111" />
+    </g>
+    <rect x="262" y="244" width="76" height="112" fill="#ff3300" stroke="#111" stroke-width="2" />
+
+    <!-- The invitation, sent by email -->
+    <g transform="translate(400 616)">
+      <rect width="150" height="98" fill="#f4f4f0" stroke="#111" stroke-width="3" />
+      <path d="M0 0 L75 56 L150 0" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" />
+      <circle cx="150" cy="0" r="17" fill="#ff3300" stroke="#111" stroke-width="3" />
+    </g>
+  </g>
+</svg>
