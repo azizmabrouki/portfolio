@@ -1,6 +1,6 @@
 ---
 title: StudioLabCloud
-summary: The web platform StudioLab sells its cloud services through, built as a modular monolith with monthly Stripe payments, a support desk and an assistant that knows when to hand over. In production since September 2026.
+summary: The web platform StudioLab sells its cloud services through, the public site, the client portal and the back office, built as a modular monolith with monthly Stripe payments, a support desk and an assistant that knows when to hand over. In production since September 2026.
 teaser: The web platform StudioLab sells its cloud services through, built as a modular monolith with Stripe payments and a support desk.
 brief:
   problem: Orders went through quotes by email or phone. StudioLab needed one product to sell its cloud services, bill them every month and support its clients, that a small team can keep running.
@@ -19,7 +19,7 @@ contribution:
 # "What I'd change" stays hidden until it is written (optional field).
 facts:
   - label: My part
-    value: 'The whole chain: architecture, interface design, implementation, tests and deployment'
+    value: 'The whole website, from the public site to the client portal and the back office: architecture, interface design, implementation, tests and deployment'
   - label: Team
     value: Sole developer, reviewed every sprint by the product owner and a cloud engineer
   - label: Shape
@@ -27,12 +27,20 @@ facts:
   - label: Now
     value: In production since September 2026; I maintain it as a freelancer
 screens:
-  - placeholder: '[Screenshot: client portal, ordering a service]'
-    caption: 'The client portal: order a service, pay for it, get help.'
+  - placeholder: '[Screenshot: the public site]'
+    caption: 'The public site: StudioLab’s offers, open to anyone, with the way in to the client portal.'
+    src: /shots/studiolabcloud/public-site.webp
+    alt: 'StudioLabCloud’s public home page in French: StudioLab’s logo, a menu of cloud offers (virtual machines, cloud hosting, storage, telecom), a hero announcing GPU clusters, and the first pricing cards.'
+  - placeholder: '[Screenshot: the client dashboard]'
+    caption: 'The client portal: account health, the next renewals and each service’s usage.'
+    src: /shots/studiolabcloud/dashboard.webp
+    alt: 'The client dashboard in French: account health at 75%, upcoming renewals, a help card, and four services with their status, disk, RAM or storage usage, billing cycle and next renewal. The client’s name is blurred.'
+  - placeholder: '[Screenshot: checkout]'
+    caption: 'Checkout: monthly prices before and after VAT, paid through Stripe.'
     src: /shots/studiolabcloud/order.webp
     alt: 'The client portal in French: the cart is open over the catalogue with three monthly services, the totals before and after 20% VAT, and a button to pay with Stripe.'
   - placeholder: '[Screenshot: support desk, assistant handing over]'
-    caption: The support desk, where the assistant passes a conversation to an agent.
+    caption: The support desk, where the assistant passes a conversation to a person.
     src: /shots/studiolabcloud/handover.webp
     alt: 'Two screens in French. On the right, the assistant answers a refund request by passing it to an advisor and opening ticket 5. On the left, the support inbox lists the open and closed tickets.'
 stack:
@@ -77,8 +85,8 @@ decisions:
     node: support
 diagram:
   title: The system, simplified.
-  description: Clients and support agents use one Laravel application split into modules. Billing talks to Stripe and receives its webhooks; the support desk’s assistant can ask a local model to rephrase its answers. It runs in Docker Compose behind Nginx on a VPS.
-  alt: 'Architecture diagram. Clients and the back office reach a Laravel modular monolith, run with Docker Compose, over HTTPS. Inside it: accounts, catalogue, provisioning, billing, support desk, messaging and the module contracts. Billing sends charges to Stripe and receives its webhooks, applied once. The support desk’s assistant can ask a local model to rephrase an answer, under a daily quota. The application uses one database.'
+  description: Visitors, clients and support agents use one Laravel application split into modules. Billing talks to Stripe and receives its webhooks; the support desk’s assistant can ask a local model to rephrase its answers. It runs in Docker Compose behind Nginx on a VPS.
+  alt: 'Architecture diagram. The public site and client portal, and the back office, reach a Laravel modular monolith, run with Docker Compose, over HTTPS. Inside it: accounts, catalogue, provisioning, billing, support desk, messaging and the module contracts. Billing sends charges to Stripe and receives its webhooks, applied once. The support desk’s assistant can ask a local model to rephrase an answer, under a daily quota. The application uses one database.'
   columns: 6
   rows: 4
   groups:
@@ -90,8 +98,8 @@ diagram:
       h: 2
   nodes:
     - id: clients
-      label: Client portal
-      note: order · pay · get help
+      label: Public site · client portal
+      note: browse · order · pay · get help
       kind: client
       x: 0
       y: 0
@@ -180,7 +188,7 @@ diagram:
   narrow:
     columns: 2
     rows: 9.1
-    alt: 'Architecture diagram, drawn top to bottom. The client portal and the back office reach a Laravel modular monolith, run with Docker Compose, over HTTPS. Inside it: accounts, catalogue, the module contracts, provisioning, messaging, the support desk and billing. Below it, the support desk’s assistant can ask a local model to rephrase an answer; billing sends charges to Stripe and receives its webhooks, applied once. The application uses one database.'
+    alt: 'Architecture diagram, drawn top to bottom. The public site and client portal, and the back office, reach a Laravel modular monolith, run with Docker Compose, over HTTPS. Inside it: accounts, catalogue, the module contracts, provisioning, messaging, the support desk and billing. Below it, the support desk’s assistant can ask a local model to rephrase an answer; billing sends charges to Stripe and receives its webhooks, applied once. The application uses one database.'
     groups:
       app: { x: 0, y: 1.3, w: 2, h: 4.45 }
     nodes:
@@ -202,7 +210,7 @@ diagram:
 
 ## Context
 
-StudioLab sells cloud services to small businesses: hosting, virtual machines, storage and business email. Before StudioLabCloud, orders went through quotes by email or phone. StudioLabCloud is the platform where those clients order the services, pay for them every month and get help when something goes wrong.
+StudioLab sells cloud services to small businesses: hosting, virtual machines, storage and business email. Before StudioLabCloud, orders went through quotes by email or phone. StudioLabCloud is the platform where those clients discover the offers on the public site, then order the services, pay for them every month and get help when something goes wrong.
 
 I designed and built it as my final-year engineering project, from February to September 2026, and owned the whole chain: system architecture, interface design, implementation, tests and deployment. It shipped in three releases over seven Scrum sprints.
 
@@ -214,6 +222,6 @@ And <mark>a small team had to be able to run it</mark> and change it after I lea
 
 ## What I built
 
-A Laravel application split into modules with explicit contracts, so <mark>billing never reaches into support</mark> and support never reaches into billing. Monthly Stripe payments, with webhook processing that is safe to replay. A support desk with tickets, client messaging and video calls. In the last sprint, an assistant for first-level support that answers from the client’s account and help articles, and <mark>hands the conversation to a person</mark> for refunds and anything it can’t solve.
+The whole website: the public site, the client portal and the back office, as server-rendered pages that work from phone to desktop. Behind them, a Laravel application split into modules with explicit contracts, so <mark>billing never reaches into support</mark> and support never reaches into billing. Monthly Stripe payments, with webhook processing that is safe to replay. A support desk with tickets, client messaging and video calls. In the last sprint, an assistant for first-level support that answers from the client’s account and help articles, and <mark>hands the conversation to a person</mark> for refunds and anything it can’t solve.
 
 Around it: **1,214 automated tests**, architecture decision records, database migrations in two steps so a rollback never touches the data, and a GitLab CI pipeline that blocks any merge until the tests pass. It runs in Docker Compose behind Nginx on a VPS, and has been in production since September 2026.
