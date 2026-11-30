@@ -1,17 +1,15 @@
 /**
- * The career, as the departures board on the home page ("The route so far"): one stop
- * per row, oldest first. Roles add a detail panel that opens from their row.
- * Highlights take the **metric** markup (lib/rich.ts). Mirrors the LinkedIn profile;
- * edit both together.
+ * 03 Experience: the roles (oldest first; the section shows them newest first) and the
+ * milestones listed under them. Every line follows the evidence registry
+ * (job-os/candidate/evidence.yaml). Highlights take the **metric** markup (lib/rich.ts).
  */
 
 export interface Role {
   company: string;
-  /** Shown in the panel's first line, before the period. */
   role: string;
   period: string;
   mode?: string;
-  /** Extra words at the end of the panel's first line. */
+  /** Extra words after the period. */
   note?: string;
   stack: string[];
   highlights: string[];
@@ -19,16 +17,13 @@ export interface Role {
   caseStudy?: string;
 }
 
-export type StopStatus = 'departed' | 'arrived' | 'on-time';
-
 export interface Stop {
   when: string;
   stop: string;
   detail: string;
-  status: StopStatus;
-  /** Company of the role whose panel opens from this row. */
+  /** The company of a role: the stop is a role, so it is not listed as a milestone. */
   role?: string;
-  /** A credential's proof link; without `href` it shows as a visible placeholder. */
+  /** A credential's proof link; shown only with an `href`. */
   proof?: { label: string; href?: string };
 }
 
@@ -87,52 +82,31 @@ export const roles: Role[] = [
 ];
 
 export const route: Stop[] = [
-  { when: '2021', stop: 'ESPRIT, Tunis', detail: 'Engineering studies begin.', status: 'departed' },
-  { when: '2023', stop: 'Sofinrec', detail: 'A meeting planner for about 20 staff.', status: 'arrived', role: 'Sofinrec' },
+  { when: '2021', stop: 'ESPRIT, Tunis', detail: 'Engineering studies begin.' },
+  { when: '2023', stop: 'Sofinrec', detail: 'A meeting planner for about 20 staff.', role: 'Sofinrec' },
   {
     when: '2024',
     stop: 'Cisco CCNA: Switching, Routing and Wireless Essentials',
     detail: 'Cisco Networking Academy course badge',
-    status: 'arrived',
     proof: { label: 'Credly badge', href: 'https://www.credly.com/badges/2ad1de0f-d4fe-4e52-863b-0f301715123d' },
   },
   {
     when: '2025',
     stop: 'HMA4Tech',
     detail: 'An image model for olive-tree anomalies.',
-    status: 'arrived',
     role: 'HMA4Tech',
   },
   {
     when: '2026',
     stop: 'AWS Academy Cloud Foundations',
     detail: 'Course badge',
-    status: 'arrived',
   },
   {
     when: '2026',
     stop: 'StudioLab',
     detail: 'Final-year project: StudioLabCloud.',
-    status: 'arrived',
     role: 'StudioLab',
   },
-  { when: '2026', stop: 'Graduation, ESPRIT', detail: 'Engineering degree in software engineering, SAE option.', status: 'arrived' },
-  { when: '2026', stop: 'Freelance, StudioLab', detail: 'Maintaining and improving StudioLabCloud.', status: 'on-time', role: 'StudioLab' },
+  { when: '2026', stop: 'Graduation, ESPRIT', detail: 'Engineering degree in software engineering, SAE option.' },
+  { when: '2026', stop: 'Freelance, StudioLab', detail: 'Maintaining and improving StudioLabCloud.', role: 'StudioLab' },
 ];
-
-/** The last row of the board: the visitor's team, linking to Contact. */
-export const nextStop = {
-  when: 'Next',
-  stop: 'Your team',
-  detail: 'Junior full-stack engineer, based in Tunis, open to relocation.',
-  cta: { label: 'Book a seat', href: '#contact' },
-};
-
-export const statusLabel: Record<StopStatus, string> = {
-  departed: 'Departed',
-  arrived: 'Arrived',
-  'on-time': 'On time',
-};
-
-export const roleOf = (company: string | undefined): Role | undefined =>
-  company ? roles.find((role) => role.company === company) : undefined;

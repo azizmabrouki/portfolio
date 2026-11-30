@@ -1,37 +1,22 @@
 /**
- * The four work slots on the home page, A to D. A slot links to its case study when the
- * matching entry in src/content/projects is published (not a draft); until then it says
- * "Case study soon". Texts in [brackets] are placeholders still to be written.
+ * The projects in 01 Work, in reading order: A, B… is each one's slot letter on the page,
+ * the case study and the note. A project links to its case study only once the matching
+ * entry in src/content/projects is published (not a draft).
  */
 
 export interface WorkSlot {
   slot: 'A' | 'B' | 'C' | 'D' | 'E';
   name: string;
-  /** Shown in the index next to the name; omitted when `status` is set. */
+  /** Shown next to the slot letter; omitted when `status` is set. */
   years?: string;
   /** A badge such as "In progress" instead of the years. */
   status?: string;
   pitch: string;
-  /** A different pitch for the still page (phones, reduced motion, no JavaScript). */
-  pitchStill?: string;
   facts: { label: string; text: string }[];
   builtWith: string;
   /** Id of the case study in src/content/projects. */
   project?: string;
   links?: { label: string; href: string }[];
-  /** Indexes of the layers (config/home.ts) lit in the 3D world while this slot is read. */
-  lights: number[];
-  /** Placeholder shown on the slot's screen in the 3D world until a screenshot exists. */
-  screen: string;
-  /** The screenshot on that screen, under public/ (16:10); without it the placeholder shows. */
-  screenImage?: string;
-  /**
-   * Instead of a screen landing on the stack, the top plate projects a gold hologram of an
-   * olive tree (scripts/world/hologram.html), and the phone card shows it flat.
-   */
-  hologram?: boolean;
-  /** Shown in "Selected work" under the hero: my role and the strongest result, one line each. */
-  glance?: { role: string; result: string };
 }
 
 export const work: WorkSlot[] = [
@@ -53,13 +38,6 @@ export const work: WorkSlot[] = [
     ],
     builtWith: 'Laravel, MySQL, Blade, Alpine.js, Tailwind CSS, Stripe, Docker Compose, GitLab CI',
     project: 'studiolabcloud',
-    lights: [0, 1, 2, 3, 4],
-    screen: 'Screenshot: StudioLabCloud',
-    screenImage: '/shots/studiolabcloud/catalogue.webp',
-    glance: {
-      role: 'Sole developer, from design to production, reviewed by the product owner',
-      result: 'In production since September 2026, 1,214 automated tests, and I still maintain it',
-    },
   },
   {
     slot: 'B',
@@ -79,13 +57,6 @@ export const work: WorkSlot[] = [
     ],
     builtWith: 'Python, ONNX, Java, Spring Boot, Spring Security, PostgreSQL, Angular, Grafana',
     project: 'hma4tech',
-    lights: [0, 3],
-    hologram: true,
-    glance: {
-      role: 'Sole developer, with an agronomist, for eight weeks',
-      result: 'An image model behind a secured Spring Boot API',
-    },
-    screen: 'Screenshot: HMA4Tech',
   },
   {
     slot: 'C',
@@ -103,8 +74,6 @@ export const work: WorkSlot[] = [
     builtWith: 'Astro, TypeScript, CSS, GitHub Actions, Lighthouse CI, Cloudflare Workers',
     project: 'this-portfolio',
     links: [{ label: 'Source on GitHub', href: 'https://github.com/azizmabrouki/portfolio' }],
-    lights: [0, 2],
-    screen: 'Screenshot: this portfolio',
   },
   {
     slot: 'D',
@@ -121,8 +90,6 @@ export const work: WorkSlot[] = [
     ],
     builtWith: 'k3d and Helm so far; Argo CD, Trivy and a React portal on the roadmap',
     links: [{ label: 'Source on GitHub', href: 'https://github.com/azizmabrouki/Orbit' }],
-    lights: [1, 3],
-    screen: 'Screenshot: Orbit',
   },
   {
     slot: 'E',
@@ -137,7 +104,5 @@ export const work: WorkSlot[] = [
       },
     ],
     builtWith: 'Java, Spring Boot, Angular, REST APIs',
-    lights: [3],
-    screen: 'Screenshot: Sofinrec',
   },
 ];

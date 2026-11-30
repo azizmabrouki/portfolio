@@ -23,7 +23,7 @@ interface Props {
 const { top: _top, lost = false, ...meta } = Astro.props;
 ---
 
-<BaseLayout {...meta} noCanonical={lost} look="swiss">
+<BaseLayout {...meta} noCanonical={lost}>
   <slot name="head" slot="head" />
   <div class:list={['page', { lost }]}>
     <SwissBar home={false} />

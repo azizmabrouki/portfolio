@@ -47,6 +47,6 @@ export const contactSection = {
   number: '05',
   label: 'Contact',
   lines: ['Let’s', 'talk.'],
-  source: { label: 'Source on GitHub', href: 'https://github.com/azizmabrouki/portfolio' },
+  source: 'Source on GitHub',
   top: 'Back to top',
 };

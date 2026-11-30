@@ -236,7 +236,7 @@ const px = (n: number) => `${Math.round(n)}px`;
   }
 
   .edge.back {
-    stroke: var(--gold);
+    stroke: var(--red-text);
   }
 
   .head {
@@ -244,7 +244,7 @@ const px = (n: number) => `${Math.round(n)}px`;
   }
 
   .head.back {
-    fill: var(--gold);
+    fill: var(--red-text);
   }
 
   .node {
@@ -274,7 +274,7 @@ const px = (n: number) => `${Math.round(n)}px`;
 
   .node.service {
     background: var(--surface-blue);
-    border-color: var(--blue);
+    border-color: var(--text);
   }
 
   .node.external {
@@ -288,12 +288,12 @@ const px = (n: number) => `${Math.round(n)}px`;
 
   .node.accent {
     background: var(--surface-gold);
-    border-color: var(--gold);
+    border-color: var(--red-text);
   }
 
   .node[data-on] {
     box-shadow:
-      0 0 0 3px var(--gold),
+      0 0 0 3px var(--red-text),
       0 0 48px var(--gold-glow);
     animation: ping 1200ms ease-out 2;
   }
@@ -301,12 +301,12 @@ const px = (n: number) => `${Math.round(n)}px`;
   @keyframes ping {
     0% {
       box-shadow:
-        0 0 0 3px var(--gold),
+        0 0 0 3px var(--red-text),
         0 0 0 0 rgb(255 181 71 / 0.6);
     }
     100% {
       box-shadow:
-        0 0 0 3px var(--gold),
+        0 0 0 3px var(--red-text),
         0 0 0 18px rgb(255 181 71 / 0);
     }
   }
@@ -339,7 +339,7 @@ const px = (n: number) => `${Math.round(n)}px`;
   }
 
   .elabel.back {
-    color: var(--gold);
+    color: var(--red-text);
   }
 
   .callout {
@@ -347,8 +347,8 @@ const px = (n: number) => `${Math.round(n)}px`;
     width: 24px;
     height: 24px;
     border-radius: 12px;
-    background: var(--gold-fill);
-    color: var(--text-on-gold);
+    background: var(--red);
+    color: var(--on-red);
     font-size: 13px;
     line-height: 24px;
     font-weight: 800;
@@ -384,7 +384,7 @@ const px = (n: number) => `${Math.round(n)}px`;
   }
 
   .k-service {
-    border: 1px solid var(--blue);
+    border: 1px solid var(--text);
   }
 
   .k-external {
@@ -392,12 +392,12 @@ const px = (n: number) => `${Math.round(n)}px`;
   }
 
   .k-accent {
-    border: 1px solid var(--gold);
+    border: 1px solid var(--red-text);
   }
 
   .legend .k-back {
     height: 0;
-    border-top: 2px dashed var(--gold);
+    border-top: 2px dashed var(--red-text);
     border-radius: 0;
   }
 

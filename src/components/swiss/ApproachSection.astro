@@ -10,7 +10,7 @@
  *   simply opens.
  */
 import SectionHead from './SectionHead.astro';
-import { system } from '@/config/home';
+import { principles } from '@/config/home';
 import { approachSection } from '@/config/sections';
 import { rich } from '@/lib/rich';
 ---
@@ -28,7 +28,7 @@ import { rich } from '@/lib/rich';
 
     <ol class="steps">
       {
-        system.principles.map((rule, i) => (
+        principles.map((rule, i) => (
           <li class="step">
             <details name="approach" open={i === 0}>
               <summary>

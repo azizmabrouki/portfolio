@@ -1,6 +1,6 @@
 ---
 /**
- * The v5 home page, in the Swiss look (tokens.css, data-look="swiss").
+ * The v5 home page.
  * Top bar, hero, then 01 Work, 02 How I work, 03 Experience, 04 Notes and 05 Contact,
  * which is also the page footer.
  */
@@ -29,7 +29,7 @@ const person = {
 };
 ---
 
-<BaseLayout look="swiss">
+<BaseLayout>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
   <SwissBar />
   <main id="main">
