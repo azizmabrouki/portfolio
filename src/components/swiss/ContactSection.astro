@@ -16,6 +16,15 @@ import { contactSection } from '@/config/sections';
 import { hero } from '@/config/hero';
 import { site, mailto, footerLine } from '@/config/site';
 
+interface Props {
+  /** Off the home page: no running number. */
+  home?: boolean;
+  /** The 404: only the base line. */
+  slim?: boolean;
+}
+
+const { home = true, slim = false } = Astro.props;
+
 const ways = [
   { label: 'Email', detail: site.links.email, href: mailto() },
   { label: 'LinkedIn', detail: 'mohamed-aziz-mabrouki', href: site.links.linkedin },
@@ -24,9 +33,19 @@ const ways = [
 ].filter((way) => way.href);
 ---
 
-<footer class="section contact" id="contact" aria-labelledby="contact-title" data-reveal>
-  <SectionHead number={contactSection.number} label={contactSection.label} lines={contactSection.lines} id="contact-title" />
+<footer class:list={['section contact', { slim }]} id="contact" aria-labelledby={slim ? undefined : 'contact-title'} data-reveal>
+  {
+    !slim && (
+      <SectionHead
+        number={home ? contactSection.number : undefined}
+        label={contactSection.label}
+        lines={contactSection.lines}
+        id="contact-title"
+      />
+    )
+  }
 
+  {!slim && (
   <div class="layout">
     <div class="reach">
       <p class="lede">{contact.lede}</p>
@@ -55,6 +74,7 @@ const ways = [
       }
     </dl>
   </div>
+  )}
 
   <div class="base">
     <p>{footerLine}</p>
@@ -94,6 +114,15 @@ const ways = [
     padding-bottom: 32px;
     background: var(--ink-fill);
     color: var(--text);
+  }
+
+  .contact.slim {
+    padding-block: 0 32px;
+  }
+
+  .slim .base {
+    margin-top: 0;
+    border-top: 0;
   }
 
   .contact ::selection {

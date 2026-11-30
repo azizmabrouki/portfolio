@@ -268,12 +268,10 @@ const labels = [
     color: var(--gold);
   }
 
+  /* Phones: the drawing is decoration and its labels don't fit; the words carry the page. */
   @media (max-width: 620px) {
     .draw {
-      height: 400px;
-      transform: scale(0.78);
-      transform-origin: top left;
-      margin-bottom: -88px;
+      display: none;
     }
   }
 

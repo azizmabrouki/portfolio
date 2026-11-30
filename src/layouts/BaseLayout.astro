@@ -15,7 +15,7 @@ interface Props {
   imageAlt?: string;
   /** No canonical URL (the 404, which Cloudflare serves with a 404 status, so it is never indexed). */
   noCanonical?: boolean;
-  /** v5 pages pass 'swiss': its tokens win over the dark and light themes (tokens.css). */
+  /** v5 pages pass 'swiss': the light theme underneath, Swiss tokens on top (tokens.css). */
   look?: 'swiss';
 }
 
@@ -37,7 +37,7 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url).href;
 ---
 
 <!doctype html>
-<html lang={site.locale} data-look={look}>
+<html lang={site.locale} data-look={look} data-theme={look === 'swiss' ? 'light' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

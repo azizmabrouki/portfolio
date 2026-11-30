@@ -4,8 +4,8 @@
  * heading in condensed capitals. The section itself draws the rule above (see .section).
  */
 interface Props {
-  /** "01", "02"…: the section's place on the page. */
-  number: string;
+  /** "01", "02"…: the section's place on the page; left out off the home page. */
+  number?: string;
   label: string;
   /** The heading, one string per line. */
   lines: string[];
@@ -17,7 +17,7 @@ const { number, label, lines, id } = Astro.props;
 ---
 
 <header class="head">
-  <p class="meta"><span class="num">{number}</span> {label}</p>
+  <p class="meta">{number && <span class="num">{number}</span>} {label}</p>
   <h2 class="heading" id={id}>
     {lines.map((line) => <span>{line}</span>)}
   </h2>

@@ -420,3 +420,69 @@ html.still-anim :is([data-reveal='card'], [data-reveal='row'])[data-in] {
 .go:hover::after {
   transform: translateX(4px);
 }
+
+/* ---- v5: the Swiss look on the shared classes of the inner pages ---- */
+
+/* Full width with the sections' inside edge, like the home page. */
+[data-look='swiss'] .wrap {
+  max-width: none;
+  padding-inline: var(--pad);
+}
+
+/* Display headings: condensed capitals. */
+[data-look='swiss'] .disp {
+  font-weight: 800;
+  font-stretch: var(--stretch-display);
+  letter-spacing: var(--tracking-hero);
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
+/* Labels: small spaced capitals. */
+[data-look='swiss'] .lbl {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Buttons: black pills that turn red; the quiet one is an outlined pill. */
+[data-look='swiss'] .btn {
+  border: 1px solid var(--text);
+  border-radius: 999px;
+  font-size: 16px;
+}
+
+[data-look='swiss'] .btn-gold {
+  background: var(--ink-fill);
+  color: var(--on-ink);
+}
+
+[data-look='swiss'] .btn-ghost {
+  padding: 0 26px;
+  background: transparent;
+  color: var(--text);
+}
+
+[data-look='swiss'] .btn-gold:hover,
+[data-look='swiss'] .btn-ghost:hover {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--on-red);
+}
+
+[data-look='swiss'] .btn-gold:focus-visible {
+  outline-color: var(--red-text);
+}
+
+/* Badges: a black square with the slot letter. */
+[data-look='swiss'] .badge {
+  border-radius: 0;
+  background: var(--ink-fill);
+  color: var(--on-ink);
+}
+
+[data-look='swiss'] .btn-ghost {
+  text-decoration: none;
+}

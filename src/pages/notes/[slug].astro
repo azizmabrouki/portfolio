@@ -168,9 +168,9 @@ const slot = relatedLive ? work.find((item) => item.project === relatedLive.id) 
   }
 
   .tags li {
-    padding: 8px 12px;
-    background: var(--surface-raised);
-    box-shadow: inset 0 0 0 1px var(--line);
+    padding: 8px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
     font-weight: 600;
     font-size: 14px;
     color: var(--text-soft);
@@ -265,8 +265,8 @@ const slot = relatedLive ? work.find((item) => item.project === relatedLive.id) 
   }
 
   .art :global(ul li) {
-    padding: 20px 22px;
-    background: var(--surface);
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
   }
 
   .art :global(ul li strong) {
@@ -313,8 +313,8 @@ const slot = relatedLive ? work.find((item) => item.project === relatedLive.id) 
   /* "The short version" */
   .art :global(.short) {
     margin-top: 48px;
-    padding: 32px 28px;
-    background: var(--surface);
+    padding: 28px 0 0;
+    border-top: 1px solid var(--line-strong);
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -323,9 +323,10 @@ const slot = relatedLive ? work.find((item) => item.project === relatedLive.id) 
   .art :global(.short h2) {
     margin: 0;
     font-weight: 600;
-    font-size: 15px;
-    letter-spacing: 0;
-    color: var(--text-faint);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--red-text);
   }
 
   .art :global(.short p) {
@@ -343,8 +344,8 @@ const slot = relatedLive ? work.find((item) => item.project === relatedLive.id) 
     align-self: start;
     position: sticky;
     top: 104px;
-    padding: 22px 20px;
-    background: var(--surface);
+    padding: 18px 0 0;
+    border-top: 1px solid var(--line-strong);
   }
 
   .where p:not(.lbl) {
@@ -366,7 +367,7 @@ const slot = relatedLive ? work.find((item) => item.project === relatedLive.id) 
   .next {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
-    gap: 3px;
+    gap: 0 32px;
     padding-bottom: 120px;
   }
 
@@ -374,25 +375,27 @@ const slot = relatedLive ? work.find((item) => item.project === relatedLive.id) 
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding: 32px 28px;
-    background: var(--surface);
+    padding: 32px 0;
+    border-top: 1px solid var(--line-strong);
     text-decoration: none;
     color: var(--text);
-    transition: background-color var(--dur-fast);
+    transition: color var(--dur-fast);
   }
 
   a.ncard:hover {
-    background: var(--surface-hover);
-    color: var(--text);
+    color: var(--red-text);
   }
 
   .ncard .t {
     display: flex;
     align-items: center;
     gap: 14px;
-    font-weight: 700;
-    font-size: clamp(28px, 3vw, 44px);
-    letter-spacing: -0.02em;
+    font-weight: 800;
+    font-stretch: var(--stretch-display);
+    font-size: clamp(32px, 3.4vw, 52px);
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    text-transform: uppercase;
   }
 
   .ncard p {

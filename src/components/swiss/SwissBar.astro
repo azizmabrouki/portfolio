@@ -2,9 +2,18 @@
 /**
  * The v5 top bar: name, section anchors and one button. Fixed, on frosted paper, with a
  * hairline under it. On phones the anchors hide and the name and button stay.
+ * Off the home page the anchors point back to it (/#work…).
  */
 import { nav } from '@/config/hero';
 import { site, mailto } from '@/config/site';
+
+interface Props {
+  /** False on case studies, notes and the 404. */
+  home?: boolean;
+}
+
+const { home = true } = Astro.props;
+const base = home ? '' : '/';
 ---
 
 <header class="bar">
@@ -14,7 +23,7 @@ import { site, mailto } from '@/config/site';
       {
         nav.map((item) => (
           <li>
-            <a href={item.href}>{item.label}</a>
+            <a href={`${base}${item.href}`}>{item.label}</a>
           </li>
         ))
       }

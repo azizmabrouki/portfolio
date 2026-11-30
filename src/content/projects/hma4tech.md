@@ -1,15 +1,16 @@
 ---
-# Rewritten on the v3 template in Phase 3; until then the home page says "Case study soon".
+# Still a draft: only the title and teaser show ("Next case study · soon"). The rest predates the
+# evidence registry and must be rewritten from job-os/candidate/evidence.yaml before publishing.
 draft: true
-title: HMA4Tech plant-anomaly platform
-teaser: The secured, containerized Spring Boot back end of a plant-anomaly AI platform.
-summary: The back end of an AI platform that detects anomalies in plants, as a ==secured Spring Boot API==, containerized and tuned.
+title: HMA4Tech olive-tree anomaly prototype
+teaser: A prototype that spots anomalies in olive trees, with a transfer-learning image model behind a secured Spring Boot API.
+summary: A prototype that spots anomalies in olive trees, with a transfer-learning image model run through ONNX behind a ==secured Spring Boot API==.
 brief:
   problem: An AI platform needed a back end the rest of the product could rely on, and deployments kept breaking from one machine to the next.
   result: A Spring Boot API secured with [[JWT]] and [[RBAC]], containers everywhere (**~40% fewer** environment issues) and **20–30% faster** average responses.
 sheet: '02'
-period: Dec 2024 – Dec 2025
-role: Full-stack engineer, internship
+period: Jul – Aug 2025
+role: Software engineering intern
 company: HMA4Tech
 stack:
   - Java
