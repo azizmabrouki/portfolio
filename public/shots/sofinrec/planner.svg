@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
-  <!-- Sofinrec: a week of meetings, and the invitation that goes out by email. A drawing, not a screenshot. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 880" width="600" height="880">
+  <!-- Sofinrec: a week of meetings, and the invitation that goes out by email. A drawing, not a screenshot; the empty strip at the bottom is for the caption tab. -->
   <g font-family="Helvetica Neue, Arial, sans-serif" font-weight="700">
     <!-- The week -->
     <rect x="70" y="120" width="460" height="560" fill="#f4f4f0" stroke="#111" stroke-width="3" />

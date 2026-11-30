@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="160 85 480 640" width="480" height="640">
-  <!-- Orbit: the golden path as designed in its README. One manifest in, the platform does the rest, on a laptop. A drawing, not a screenshot. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="160 85 480 710" width="480" height="710">
+  <!-- Orbit: the golden path as designed in its README. One manifest in, the platform does the rest, on a laptop. A drawing, not a screenshot; the empty strip at the bottom is for the caption tab. -->
   <g font-family="Helvetica Neue, Arial, sans-serif" font-weight="700">
 
     <!-- The one file a developer writes -->

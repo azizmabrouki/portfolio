@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
-  <!-- HMA4Tech: an olive branch seen through an image model, one leaf boxed as an anomaly. A drawing, not a screenshot. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 880" width="600" height="880">
+  <!-- HMA4Tech: an olive branch seen through an image model, one leaf boxed as an anomaly. A drawing, not a screenshot; the empty strip at the bottom is for the caption tab. -->
   <defs>
     <path id="leaf" d="M0 0 C40 -20 120 -20 170 0 C120 20 40 20 0 0 Z" />
   </defs>
