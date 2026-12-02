@@ -1,6 +1,6 @@
 ---
 title: StudioLabCloud
-summary: The web platform StudioLab sells its cloud services through, the public site, the client portal and the back office, built as a modular monolith with monthly Stripe payments, a support desk and an assistant that knows when to hand over. In production since September 2026.
+summary: StudioLabCloud is the web platform StudioLab uses to sell and support its cloud services. It brings together a public site, a client portal and a back office, with monthly Stripe payments, a support desk and an assistant that hands conversations to a person when needed. It has been in production since September 2026.
 teaser: The web platform StudioLab sells its cloud services through, built as a modular monolith with Stripe payments and a support desk.
 brief:
   problem: Orders went through quotes by email or phone. StudioLab needed one product to sell its cloud services, bill them every month and support its clients, that a small team can keep running.
@@ -34,7 +34,7 @@ screens:
   - placeholder: '[Screenshot: the client dashboard]'
     caption: 'The client portal: account health, the next renewals and each service’s usage.'
     src: /shots/studiolabcloud/dashboard.webp
-    alt: 'The client dashboard in French: account health at 75%, upcoming renewals, a help card, and four services with their status, disk, RAM or storage usage, billing cycle and next renewal. The client’s name is blurred.'
+    alt: 'The client dashboard in French: account health at 75%, upcoming renewals, a help card, and four services with their status, disk, RAM or storage usage, billing cycle and next renewal. The client’s name and order references are blurred.'
   - placeholder: '[Screenshot: checkout]'
     caption: 'Checkout: monthly prices before and after VAT, paid through Stripe.'
     src: /shots/studiolabcloud/order.webp
@@ -42,7 +42,7 @@ screens:
   - placeholder: '[Screenshot: support desk, assistant handing over]'
     caption: The support desk, where the assistant passes a conversation to a person.
     src: /shots/studiolabcloud/handover.webp
-    alt: 'Two screens in French. On the right, the assistant answers a refund request by passing it to an advisor and opening ticket 5. On the left, the support inbox lists the open and closed tickets.'
+    alt: 'Two screens in French. On the right, the assistant answers a refund request by passing it to an advisor and opening ticket 5. On the left, the client’s support inbox, its tickets blurred.'
 stack:
   - Laravel 12
   - PHP 8

@@ -78,6 +78,6 @@
 
 @media (min-width: 1024px) {
   :root {
-    --text-hero: min(8.4vw, 11.5vh, 144px); /* the longest line fills 7 of 12 columns; short screens cap it */
+    --text-hero: min(8.4vw, 11vh, 144px); /* the longest line fills 7 of 12 columns; short screens cap it */
   }
 }
