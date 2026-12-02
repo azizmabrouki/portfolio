@@ -52,7 +52,6 @@
 
   /* ---- Type: Archivo, one variable file; its width axis carries the condensed display face ---- */
   --font: var(--font-archivo), 'Helvetica Neue', Arial, sans-serif;
-  --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', serif; /* pull quotes: system fonts only */
   --stretch-display: 75%;
   --tracking-hero: -0.045em;
   --text-hero: clamp(46px, 14.2vw, 120px); /* phones and tablets: the longest line fills the width */
@@ -78,6 +77,6 @@
 
 @media (min-width: 1024px) {
   :root {
-    --text-hero: min(8.4vw, 11vh, 144px); /* the longest line fills 7 of 12 columns; short screens cap it */
+    --text-hero: min(8.4vw, 11.5vh, 144px); /* the longest line fills 7 of 12 columns; short screens cap it */
   }
 }

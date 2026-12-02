@@ -10,7 +10,7 @@ The site has two jobs: show the work, and be a working example of how I ship it.
 | --- | --- |
 | Framework | [Astro](https://astro.build) 7, TypeScript (strict) |
 | Styling | CSS custom properties as design tokens (`src/styles/tokens.css`), scoped component styles |
-| Fonts | Archivo (one variable file: weight and width axes) via Astro's fonts API, self-hosted, metric-matched fallback; system serif for the one pull quote |
+| Fonts | Archivo (one variable file: weight and width axes) via Astro's fonts API, self-hosted, metric-matched fallback |
 | Motion | CSS only, plus two small scripts (the Work panels and the Contact portrait) |
 | Content | Markdown content collections with typed (Zod) frontmatter: case studies and notes |
 | CI | GitHub Actions: type-check, build, link check, Lighthouse CI |
@@ -30,7 +30,7 @@ The site has two jobs: show the work, and be a working example of how I ship it.
 
 **Facts come from one registry.** Every claim about the work (numbers, stacks, dates, titles) must match the evidence registry kept with my job-search notes. Old figures that the registry retired are not used anywhere.
 
-**Fonts through Astro's fonts API, not font packages.** Files are fetched from Fontsource at build time and served from the site itself, and Astro generates metric-matched fallbacks, so text does not jump when the real font arrives. The pull quote uses the reader's own serif italic: no download for one line of text.
+**Fonts through Astro's fonts API, not font packages.** Files are fetched from Fontsource at build time and served from the site itself, and Astro generates metric-matched fallbacks, so text does not jump when the real font arrives.
 
 **Contrast is designed, not checked afterwards.** Every text colour passes WCAG AA (4.5:1) on every surface it is used on; the ratios are noted next to each colour in `tokens.css`. Bright red is only ever a surface under black text; red text uses a deep red.
 
