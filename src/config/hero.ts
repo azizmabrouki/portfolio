@@ -8,10 +8,8 @@ export const hero = {
   /** Who I am and what I'm after, said before the headline. */
   kicker: 'Full-stack engineer · Tunis',
   headline: ['I build it,', 'ship it,', 'and run it.'],
-  /** Set in a serif italic above the intro, like a pull quote. */
-  quote: { text: 'Make it work, make it right, make it fast.', by: 'Kent Beck' },
   intro:
-    'Mohamed Aziz Mabrouki. I build web products end to end: the interface, the API behind it, the data, and the pipeline that ships it. Most recently, the platform a cloud provider sells through, in production since September 2026, with payments, a support desk and an assistant that hands over to a person.',
+    'I build web products end to end: the interface, the API, the data model and the pipeline that ships them. Most recently, I built StudioLabCloud, the platform StudioLab uses to sell and support its cloud services. In production since September 2026, it brings together monthly payments, a client support desk and an assistant that hands conversations to a person when needed.',
   /** Real numbers from StudioLabCloud, in place of the template's avatars (job-os evidence registry). */
   proof: [
     { value: '1,214', label: 'automated tests' },
