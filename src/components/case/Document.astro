@@ -1,0 +1,564 @@
+---
+/**
+ * A case study told as a document: numbers, screens, the story (the Markdown body), the
+ * architecture drawing, the decisions (each can light its box) and the closing chapters. For
+ * projects without a `journey` in their frontmatter.
+ */
+import { render, type CollectionEntry } from 'astro:content';
+import Diagram from './Diagram.astro';
+import { plain, rich } from '@/lib/rich';
+import { mailto } from '@/config/site';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next?: CollectionEntry<'projects'> | undefined;
+}
+
+const { project, next } = Astro.props;
+const { Content } = await render(project);
+const data = project.data;
+
+const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+const decisionsTitle = `${words[data.decisions.length] ?? data.decisions.length} decision${data.decisions.length === 1 ? '' : 's'}.`;
+const callouts = data.decisions.flatMap((decision, index) =>
+  decision.node ? [{ label: String(index + 1), target: decision.node }] : [],
+);
+---
+
+{
+  data.facts.length > 0 && (
+    <dl class="wrap facts">
+      {data.facts.map((fact) => (
+        <div>
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+{
+  data.numbers.length > 0 && (
+    <section class="wrap nums" aria-label="In numbers">
+      {data.numbers.map((number) => (
+        <div class="num">
+          <b class="tab title">{number.value}</b>
+          <span>{number.label}</span>
+        </div>
+      ))}
+    </section>
+  )
+}
+
+{
+  data.screens.length > 0 && (
+    <section class="wrap screens" aria-labelledby="ev-title">
+      <h2 id="ev-title" class="lbl st-title ev-title">What it looks like</h2>
+      {data.screens.map((screen) => (
+        <figure>
+          {screen.src ? (
+            <img class="shot" src={screen.src} alt={screen.alt ?? ''} loading="lazy" />
+          ) : (
+            <div class="shot">{screen.placeholder}</div>
+          )}
+          <figcaption>{screen.caption}</figcaption>
+        </figure>
+      ))}
+    </section>
+  )
+}
+
+{
+  data.brief && (
+    <section class="wrap brief" aria-label="In short">
+      <div>
+        <p class="lbl">The problem</p>
+        <p set:html={rich(data.brief.problem)} />
+      </div>
+      <div>
+        <p class="lbl">The result</p>
+        <p set:html={rich(data.brief.result)} />
+      </div>
+    </section>
+  )
+}
+
+{
+  data.contribution.length > 0 && (
+    <section class="wrap sec mine" aria-labelledby="mine-title">
+      <h2 id="mine-title" class="lbl st-title">My contribution</h2>
+      <ul class="mlist">
+        {data.contribution.map((item) => (
+          <li set:html={rich(item)} />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<section class="wrap story" aria-label="The story">
+  <Content />
+</section>
+
+{
+  data.diagram && (
+    <section id="diagram" class="wrap sec" aria-labelledby="d-title">
+      <h2 id="d-title" class="disp h2">{data.diagram.title}</h2>
+      <p class="sub">{data.diagram.description}</p>
+      <Diagram diagram={data.diagram} callouts={callouts} />
+    </section>
+  )
+}
+
+<section class="wrap sec" aria-labelledby="dec-title">
+  <h2 id="dec-title" class="disp h2">{decisionsTitle}</h2>
+  <p class="sub">What I chose, what I turned down and what it cost.</p>
+  <div class="decs">
+    {
+      data.decisions.map((decision, index) => (
+        <article class="dec">
+          <div class="dhead">
+            <span class="badge">{index + 1}</span>
+            <h3>{plain(decision.title)}</h3>
+            {decision.node && (
+              <a class="locate" href="#diagram" data-locate={decision.node}>
+                See it in the diagram
+              </a>
+            )}
+          </div>
+          <dl class="dl">
+            <div class="chose">
+              <dt>Chose</dt>
+              <dd>{plain(decision.chose)}</dd>
+            </div>
+            <div>
+              <dt>Over</dt>
+              <dd>{plain(decision.over)}</dd>
+            </div>
+            <div>
+              <dt>Why</dt>
+              <dd>{plain(decision.why)}</dd>
+            </div>
+            <div class="trade">
+              <dt>Trade-off</dt>
+              <dd>{plain(decision.tradeoff)}</dd>
+            </div>
+          </dl>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+{
+  data.chapters.length > 0 && (
+    <section class="wrap story" aria-label="How it went">
+      {data.chapters.map((chapter) => (
+        <>
+          <h2>{chapter.title}</h2>
+          {chapter.text.map((text) => <p>{text}</p>)}
+        </>
+      ))}
+    </section>
+  )
+}
+
+{
+  data.differently && (
+    <section class="wrap sec" aria-labelledby="diff-title">
+      <h2 id="diff-title" class="lbl st-title">What I'd change</h2>
+      <p class="diff" set:html={rich(data.differently)} />
+    </section>
+  )
+}
+
+<section class="wrap sec" aria-labelledby="st-title">
+  <h2 id="st-title" class="lbl st-title">Built with</h2>
+  <ul class="stack">
+    {data.stack.map((item) => <li>{item}</li>)}
+  </ul>
+</section>
+
+<section class="wrap next" aria-label="Keep reading">
+  {
+    next && !next.data.draft && (
+      <a class="ncard" href={`/projects/${next.id}/`}>
+        <span class="lbl">Next case study</span>
+        <span class="t title">{next.data.title}</span>
+        <p>{next.data.teaser ?? plain(next.data.summary)}</p>
+      </a>
+    )
+  }
+  <div class="ncard">
+    <span class="lbl">Hiring a junior engineer?</span>
+    <p>Ask me about any of this. I reply within 48 hours.</p>
+    <div class="cta">
+      <a class="btn btn-fill" href={mailto()}>Email me</a>
+      <a class="btn btn-line" href="/#work">All work</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  // "See it in the diagram": scroll to the drawing and light the decision's box.
+  document.querySelectorAll<HTMLAnchorElement>('[data-locate]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const id = link.dataset.locate;
+      document.querySelectorAll<HTMLElement>('[data-node]').forEach((node) => {
+        node.toggleAttribute('data-on', node.dataset.node === id);
+      });
+    });
+  });
+</script>
+
+<style>
+  .facts {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 24px 32px;
+    padding-block: clamp(56px, 6vw, 96px);
+  }
+
+  .facts dt,
+  .dl dt {
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--text-muted);
+  }
+
+  .facts dd {
+    margin: 6px 0 0;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+
+  .nums {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 0 32px;
+    padding-bottom: 96px;
+  }
+
+  .num {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px 0 8px;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .num b {
+    font-size: clamp(60px, 6vw, 100px);
+    color: var(--accent-text);
+  }
+
+  .num span {
+    font-size: 17px;
+    color: var(--text-soft);
+  }
+
+  .brief {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+    gap: 48px;
+    padding-bottom: 120px;
+  }
+
+  .brief div {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .brief p:not(.lbl) {
+    margin: 0;
+    font-size: clamp(20px, 1.8vw, 26px);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
+    gap: 24px;
+    padding-bottom: 140px;
+  }
+
+  .screens figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ev-title {
+    grid-column: 1 / -1;
+  }
+
+  .mlist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+    gap: 0 32px;
+  }
+
+  .mlist li {
+    padding: 18px 0 18px 22px;
+    position: relative;
+    border-top: 1px solid var(--line);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .mlist li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 27px;
+    width: 7px;
+    height: 7px;
+    background: var(--accent-text);
+  }
+
+  .diff {
+    margin: 0;
+    max-width: 40em;
+    font-size: clamp(19px, 1.6vw, 22px);
+    line-height: 1.5;
+  }
+
+  .shot {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--surface-raised);
+    box-shadow: inset 0 0 0 1px var(--line-faint);
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--text-faint);
+    text-align: center;
+    object-fit: cover;
+  }
+
+  img.shot {
+    padding: 0;
+  }
+
+  .screens figcaption {
+    font-size: 15px;
+    color: var(--text-muted);
+  }
+
+  /* The story: each chapter's heading on the left, its paragraphs on the right. */
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 18px 48px;
+    align-items: start;
+    padding-bottom: 140px;
+  }
+
+  .story :global(h2) {
+    grid-column: 1;
+    margin: 0;
+    font-size: clamp(28px, 2.7vw, 44px);
+  }
+
+  .story :global(p) {
+    grid-column: 2;
+    margin: 0;
+    max-width: 40em;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--text-body);
+  }
+
+  .story :global(h2:not(:first-child)),
+  .story :global(h2:not(:first-child) + p) {
+    margin-top: 54px;
+  }
+
+  .story :global(p strong) {
+    color: var(--accent-text);
+  }
+
+  .sec {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: 140px;
+  }
+
+  .h2 {
+    font-size: var(--text-h2);
+  }
+
+  .sub {
+    margin: 0;
+    max-width: 40em;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--text-soft);
+  }
+
+  .decs {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .dec {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    gap: 20px 48px;
+    padding: 36px 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .dhead {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .dhead h3 {
+    margin: 0;
+    font-size: clamp(27px, 2.6vw, 42px);
+  }
+
+  .locate {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    font-weight: 600;
+    font-size: 15px;
+    text-underline-offset: 4px;
+  }
+
+  .dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 20px 32px;
+    grid-column: span 2;
+  }
+
+  .dl dd {
+    margin: 6px 0 0;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .dl .chose dd {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .dl .trade dt {
+    color: var(--accent-text);
+  }
+
+  .st-title {
+    font-size: 15px;
+  }
+
+  .stack {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .stack li {
+    padding: 10px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 16px;
+  }
+
+  .next {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+    gap: 0 32px;
+    padding-bottom: 120px;
+  }
+
+  .ncard {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 32px 0;
+    border-top: 1px solid var(--line-strong);
+    text-decoration: none;
+    color: var(--text);
+    transition: background-color var(--dur-fast);
+  }
+
+  a.ncard:hover {
+    color: var(--accent-text);
+  }
+
+  .ncard .t {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: clamp(30px, 3vw, 48px);
+  }
+
+  .ncard p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: center;
+  }
+
+  @media (max-width: 700px) {
+    .story {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .story :global(p) {
+      grid-column: 1;
+      font-size: 17px;
+    }
+
+    .story :global(h2:not(:first-child) + p) {
+      margin-top: 0;
+    }
+
+    .dl {
+      grid-column: auto;
+    }
+
+    .nums,
+    .brief,
+    .screens,
+    .story,
+    .sec,
+    .next {
+      padding-bottom: 88px;
+    }
+
+    .cta .btn-fill {
+      flex: 1;
+    }
+  }
+</style>

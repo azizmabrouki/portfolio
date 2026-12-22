@@ -6,6 +6,18 @@ tags:
   - Architecture
   - Modular monolith
 related: studiolabcloud
+short: 'Start with one deployable and strict modules. Write down why each boundary is where it is. Split a module out when a team, a scaling need or a runtime forces it, and let its contract become its API.'
+tryout:
+  title: Would I split it?
+  lead: Take Support. Switch on what is true.
+  reasons:
+    - A separate team owns it, and our releases keep blocking each other.
+    - It needs to scale, or to fail, independently of the rest.
+    - It needs a different runtime.
+  no: Not yet. Keep it inside, behind its wall.
+  yes: Yes. Its contract becomes its API.
+  modules: [Accounts, Catalogue, Provisioning, Support, Messaging, Billing]
+  moves: Support
 where:
   text: 'StudioLabCloud is built this way: one Laravel application, deployed as one unit, whose modules talk through contracts.'
   label: See it in the diagram
@@ -51,11 +63,3 @@ I would extract a module into its own service when one of these becomes true, an
 StudioLabCloud is ready for that day in a small way. The support assistant and its handover to a person live inside the application, behind a PHP contract, and the same surface already has a contract-first OpenAPI draft. If the assistant ever needs its own runtime, that draft becomes its API and nothing else has to change.
 
 That is the point of starting with modules. When a real reason to split shows up, the boundary is already there, and <mark>you split exactly one piece</mark>.
-
-<section class="short" aria-labelledby="the-short-version">
-
-## The short version
-
-Start with one deployable and strict modules. Write down why each boundary is where it is. Split a module out when a team, a scaling need or a runtime forces it, and let its contract become its API.
-
-</section>

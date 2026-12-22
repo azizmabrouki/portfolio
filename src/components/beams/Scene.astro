@@ -1,0 +1,225 @@
+---
+/**
+ * One painted room: a section with its colour, its figure and its words. On its own it is a
+ * complete, still section; when 3D is running the stage (lib/beams/stage.ts) draws the
+ * wall and the figure instead, and the words stay.
+ */
+import Building from './Building.astro';
+import Strokes from './Strokes.astro';
+import { rooms, type Room, type RoomName } from '@/config/rooms';
+import { placement, type FigureName, type Placement } from '@/lib/beams/figures';
+
+interface Props {
+  figure: FigureName;
+  room: RoomName;
+  id?: string;
+  labelledby?: string;
+  /** How long the section holds while scrolling. */
+  hold?: 'long' | 'short' | 'none';
+  /** The figure can be turned by hand. */
+  grab?: boolean;
+  /** The figure of the menu item to mark, if it isn't this section's own. */
+  nav?: string;
+  /** Ordinary content follows, so the beams scroll away with this section. */
+  away?: boolean;
+  class?: string;
+  /** Astro's style scope, handed on so the page's styles reach the section. */
+  [scope: `data-astro-cid-${string}`]: boolean;
+}
+const { figure, room, id, labelledby, hold = 'long', grab = false, nav = figure, away = false, class: className, ...scope } = Astro.props;
+/** On phones the figure stays on top while the words pass below it. */
+const pinned = hold !== 'none' && !away;
+const colours: Room = rooms[room];
+const at = (p: Placement): string =>
+  `left:${p.x * 100}%;top:${p.y * 100}%;width:${p.inner ? `calc((100% - 2 * var(--pad)) * ${p.w})` : `${p.w * 100}%`};height:${p.h * 100}%`;
+---
+
+<section
+  {...scope}
+  id={id}
+  class:list={['scene', `hold-${hold}`, { ink: colours.ink }, className]}
+  style={`--room:${colours.flat};--accent-beam:${colours.accent};--beam:${colours.beam}`}
+  aria-labelledby={labelledby}
+  data-fig={figure}
+  data-room={room}
+  data-nav={nav}
+  data-pinned={pinned ? '' : undefined}
+  data-away={away ? '' : undefined}
+  data-tone={room === 'paper' ? 'paper' : colours.ink ? 'ink' : 'light'}
+>
+  <div class:list={['v', { grab }]} data-grab={grab ? '' : undefined}>
+    {
+      figure !== 'rules' && (
+        <div class="drawn" aria-hidden="true">
+          {figure === 'plan' ? (
+            <Building />
+          ) : (
+            <>
+              <Strokes figure={figure} class="wide" style={at(placement(figure))} />
+              <Strokes figure={figure} phone class={placement(figure).inner ? 'narrow full' : 'narrow'} />
+            </>
+          )}
+        </div>
+      )
+    }
+    <slot />
+  </div>
+</section>
+
+<style>
+  .scene {
+    position: relative;
+    scroll-margin-top: -80px; /* fills the screen: no room for the menu above it (global.css) */
+    background-color: var(--room);
+    color: var(--on-room);
+  }
+
+  .scene.ink {
+    --on-room: var(--text);
+  }
+
+  .v {
+    position: relative;
+    z-index: 2; /* words above the stage */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: max(100svh, 540px);
+    padding: 96px var(--pad) 40px;
+  }
+
+  /* With scripts, a section holds still for a while so its figure can be seen. */
+  :global(html.js:not(.flat)) .hold-long {
+    min-height: calc(max(130svh, 700px) + var(--over, 0px));
+  }
+
+  :global(html.js:not(.flat)) .hold-short {
+    min-height: calc(max(115svh, 700px) + var(--over, 0px));
+  }
+
+  :global(html.js:not(.flat)) .hold-long .v,
+  :global(html.js:not(.flat)) .hold-short .v {
+    position: sticky;
+    top: calc(-1 * var(--over, 0px)); /* taller than the screen: scroll to its end first (stage.ts) */
+  }
+
+  .drawn {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .drawn :global(svg) {
+    position: absolute;
+    max-width: none;
+    translate: -50% -50%;
+    fill: var(--beam);
+  }
+
+  .drawn :global(.accent) {
+    fill: var(--accent-beam);
+  }
+
+  .drawn :global(.narrow) {
+    display: none;
+  }
+
+  /* 3D is running: the stage lies over the section's own colour and draws the figure. */
+  :global(html.gl) .drawn {
+    opacity: 0;
+  }
+
+  :global(html.gl) .grab {
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  :global(html.gl) .grab:global(.held) {
+    cursor: grabbing;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  @media (max-width: 819px) {
+    .v {
+      justify-content: flex-end;
+      padding: 76px var(--pad) 84px;
+    }
+
+    /* The figure fills the room the words leave. */
+    .drawn {
+      position: relative;
+      inset: auto;
+      flex: 1 0 120px;
+      margin-bottom: 22px;
+    }
+
+    .hold-none .drawn {
+      flex-basis: 30svh;
+    }
+
+    .drawn :global(.wide) {
+      display: none;
+    }
+
+    .drawn :global(.narrow) {
+      display: block;
+      top: 50%;
+      left: 50%;
+      width: 88%;
+      height: 100%;
+      max-height: 46svh;
+    }
+
+    .drawn :global(.full) {
+      width: 100%;
+    }
+  }
+
+  /* Upright phones: the figure stays on top, the words pass below it and fade out before they
+     reach it (stage.ts). A room sets --figure and its other measures itself if it needs to. */
+  @media (max-width: 819px) and (min-height: 481px) {
+    :global(html.js) .scene[data-pinned],
+    :global(html.js:not(.flat)) .scene[data-pinned] {
+      min-height: 0;
+    }
+
+    :global(html.js) .scene[data-pinned] .v {
+      position: relative;
+      top: auto;
+      justify-content: flex-start;
+      min-height: var(--room-height, 112svh);
+      padding: 54px var(--pad) var(--room-end, 124px);
+    }
+
+    :global(html.js) .scene[data-pinned] .drawn {
+      position: sticky;
+      top: 54px;
+      flex: var(--figure, 0 0 clamp(150px, 27svh, 260px));
+      margin-bottom: 20px;
+    }
+
+    :global(html.js) .scene[data-pinned] .drawn :global(.narrow) {
+      width: 100%;
+      max-height: none;
+    }
+  }
+
+  /* Short phones: everything closer, so a section still fits its screen. */
+  @media (max-width: 819px) and (max-height: 700px) {
+    .v {
+      padding-top: 62px;
+      padding-bottom: 70px;
+    }
+
+    .drawn,
+    .hold-none .drawn {
+      flex-basis: 84px;
+      margin-bottom: 12px;
+    }
+
+    .scene :global(.btn) {
+      min-height: 46px;
+    }
+  }
+</style>

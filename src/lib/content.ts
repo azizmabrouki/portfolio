@@ -15,6 +15,16 @@ export async function getNotes(): Promise<CollectionEntry<'notes'>[]> {
   return notes.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
+/** A note's HTML in parts: what comes before the first heading, then each heading with its text. */
+export function sections(html: string): { opening: string; parts: { id: string; heading: string; body: string }[] } {
+  const [opening = '', ...rest] = html.split(/(?=<h2[ >])/);
+  const parts = rest.map((part) => {
+    const [, id = '', heading = '', body = ''] = /^<h2(?: id="([^"]*)")?[^>]*>([\s\S]*?)<\/h2>([\s\S]*)$/.exec(part) ?? [];
+    return { id, heading, body };
+  });
+  return { opening, parts };
+}
+
 /** About 220 words a minute, never less than one. */
 export function readingMinutes(markdown: string | undefined): number {
   const words = (markdown ?? '').split(/\s+/).filter(Boolean).length;

@@ -1,7 +1,7 @@
 /*
- * Base styles shared by every page: reset, type, links, focus, buttons and the small
- * pieces (badge, label, link arrow) components reuse. Section styles live in their
- * components; colours, type and motion come from tokens.css.
+ * Base styles shared by every page: reset, type, links, focus, buttons, the stage and the
+ * small pieces components reuse. Section styles live in their components; colours, type
+ * and motion come from tokens.css.
  */
 
 *,
@@ -11,7 +11,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 80px;
   -webkit-text-size-adjust: 100%;
 }
@@ -20,11 +19,12 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
+  overflow-x: clip;
   font-family: var(--font);
   font-size: var(--text-body-size);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  caret-color: var(--red-text);
+  caret-color: var(--accent-text);
 }
 
 img,
@@ -42,21 +42,28 @@ a {
 }
 
 a:hover {
-  color: var(--red-text);
+  color: var(--accent-text);
 }
 
 ::selection {
-  background: var(--red);
-  color: var(--on-red);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 :focus-visible {
   outline: var(--focus);
   outline-offset: var(--focus-offset);
+  box-shadow: 0 0 0 3px var(--text);
+}
+
+/* A section focused by its menu link: the scroll already shows where you are. */
+[tabindex='-1']:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 mark {
-  background: var(--red-wash);
+  background: var(--accent-wash);
   color: inherit;
   padding: 0 2px;
 }
@@ -66,12 +73,6 @@ mark {
 /* Full width, with the same inside edge as the home page's sections. */
 .wrap {
   padding-inline: var(--pad);
-}
-
-/* Every home page section under the hero: a black rule on top, the same inside edge. */
-.section {
-  padding: clamp(72px, 10vw, 144px) var(--pad);
-  border-top: 1px solid var(--line-strong);
 }
 
 .sr-only {
@@ -89,8 +90,8 @@ mark {
   top: -120px;
   z-index: 50;
   padding: 14px 18px;
-  background: var(--red);
-  color: var(--on-red);
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 700;
   font-size: 16px;
   text-decoration: none;
@@ -101,141 +102,146 @@ mark {
 }
 
 .skip:hover {
-  color: var(--on-red);
-}
-
-/* A dark ring on red: the red one would vanish there. */
-.skip:focus-visible {
-  outline-color: var(--on-red);
+  color: var(--on-accent);
 }
 
 /* ---- Type ---- */
 
-/* Display headings: condensed capitals. */
+/* Titles, and the numbers set like them. Sizes are set where each one is used. */
+:where(h1, h2, h3, .title) {
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
 .disp {
   margin: 0;
-  font-weight: 800;
-  font-stretch: var(--stretch-display);
-  letter-spacing: var(--tracking-hero);
-  line-height: 0.88;
-  text-transform: uppercase;
+}
+
+/* A heading split into rising lines (lib/beams/stage.ts): room for the tails of g, p and y. */
+.ln-mask {
+  margin-bottom: -0.17em;
+  padding-bottom: 0.17em;
 }
 
 .tab {
   font-variant-numeric: tabular-nums;
 }
 
-/* Labels: small spaced capitals. .lbl inside page templates, .cap in the home sections. */
-.lbl,
-.cap {
+.lbl {
   margin: 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-family: var(--font);
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  line-height: 1.5;
 }
 
 /* A number or result marked **like this** in content (lib/rich.ts). */
 .metric {
-  color: var(--red-text);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
 /* ---- Small pieces ---- */
 
-/* A project's slot letter: a black square. */
+/* A numbered square. */
 .badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   background: var(--ink-fill);
   color: var(--on-ink);
-  font-weight: 800;
-  font-size: 14px;
-  letter-spacing: 0;
-}
-
-/* Text where a link will be once its page exists: never a dead link. */
-.soon {
-  display: inline-flex;
-  align-items: center;
-  min-height: 52px;
-  padding: 0 4px;
-  font-weight: 600;
-  font-size: 17px;
-  color: var(--text-faint);
-}
-
-/* A link with an arrow that moves when pointed at. */
-.go {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: var(--target);
-  color: var(--text);
   font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
+  font-size: 16px;
 }
 
-.go::after {
-  content: '→';
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-
-.go:hover {
-  color: var(--red-text);
-}
-
-.go:hover::after {
-  transform: translateX(4px);
-}
-
-/* ---- Buttons: black pills that turn red; the quiet one is an outlined pill ---- */
+/* ---- Buttons: solid bars; the room's accent slides in from the left ---- */
 
 .btn {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 0 26px;
-  border: 1px solid var(--text);
-  border-radius: 999px;
-  font: 600 16px/1 var(--font);
+  min-height: 56px;
+  padding: 0 28px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--fill, var(--ink-fill));
+  color: var(--on-fill, var(--on-ink));
+  font: 700 18px/1 var(--font);
   text-decoration: none;
   cursor: pointer;
-  transition:
-    transform 140ms var(--ease-out),
-    background-color var(--dur-fast) ease,
-    border-color var(--dur-fast) ease,
-    color var(--dur-fast) ease;
 }
 
-.btn:active {
-  transform: scale(0.97);
+.btn::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 125%;
+  background: var(--btn-hover, var(--accent));
+  transform: translateX(-116%) skewX(-18deg);
+  transition: transform 550ms var(--ease-out);
 }
 
-.btn-gold {
-  background: var(--ink-fill);
-  color: var(--on-ink);
+.btn:hover {
+  color: var(--on-accent);
 }
 
-.btn-ghost {
-  background: transparent;
-  color: var(--text);
+.btn:hover::before {
+  transform: translateX(-6%) skewX(-18deg);
 }
 
-.btn-gold:hover,
-.btn-ghost:hover {
-  border-color: var(--red);
-  background: var(--red);
-  color: var(--on-red);
+.btn-line {
+  background: none;
+  color: inherit;
+  box-shadow: inset 0 0 0 2.5px currentColor;
+}
+
+/* On dark walls the solid button is bone. */
+.scene:not(.ink) {
+  --btn-hover: var(--accent-beam);
+}
+
+.scene.ink {
+  --btn-hover: #fffaf0;
+}
+
+.scene:not(.ink) .btn-fill {
+  --fill: var(--on-room);
+  --on-fill: var(--text);
+}
+
+/* ---- The 3D stage: over the rooms' own colours, under every word (lib/beams/stage.ts) ---- */
+
+#stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100lvh;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+html.gl #stage {
+  visibility: visible;
+}
+
+/* Plain pages lie on the stage like a sheet of paper. */
+.sheet {
+  position: relative;
+  z-index: 2;
+  background: var(--bg);
 }
 
 /* ---- Glossary terms (notes): a definition opens in place ---- */
@@ -254,7 +260,7 @@ mark {
 
 .term:hover,
 .term[aria-expanded='true'] {
-  color: var(--red-text);
+  color: var(--accent-text);
 }
 
 .def {
@@ -292,11 +298,14 @@ mark {
   color: var(--text);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* Moving between pages: a short cross-fade. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
+}
 
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {

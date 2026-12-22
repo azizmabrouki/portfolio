@@ -1,6 +1,6 @@
 /**
- * 03 Experience: the roles (oldest first; the section shows them newest first) and the
- * milestones listed under them. Every line follows the evidence registry
+ * Experience: the roles (oldest first; the page shows them newest first) and the studies
+ * and certificates listed under them. Every line follows the evidence registry
  * (job-os/candidate/evidence.yaml). Highlights take the **metric** markup (lib/rich.ts).
  */
 
@@ -8,6 +8,10 @@ export interface Role {
   company: string;
   role: string;
   period: string;
+  /** The words of the home page table. */
+  short: string;
+  /** The kind of job, under the dates. */
+  kind: string;
   mode?: string;
   /** Extra words after the period. */
   note?: string;
@@ -17,14 +21,12 @@ export interface Role {
   caseStudy?: string;
 }
 
-export interface Stop {
+export interface Study {
   when: string;
-  stop: string;
+  title: string;
   detail: string;
-  /** The company of a role: the stop is a role, so it is not listed as a milestone. */
-  role?: string;
-  /** A credential's proof link; shown only with an `href`. */
-  proof?: { label: string; href?: string };
+  /** A credential's proof link. */
+  href?: string;
 }
 
 export const roles: Role[] = [
@@ -32,6 +34,8 @@ export const roles: Role[] = [
     company: 'Sofinrec',
     role: 'Software developer intern',
     period: 'Jul – Sep 2023',
+    kind: 'Internship',
+    short: 'I built a meeting planner, alone, for about 20 staff. The best part is that they kept using it after I left.',
     stack: ['Java', 'Spring Boot', 'Angular'],
     highlights: [
       'Built alone a meeting planner used by about 20 staff',
@@ -43,6 +47,8 @@ export const roles: Role[] = [
     company: 'HMA4Tech',
     role: 'Software engineering intern',
     period: 'Jul – Aug 2025',
+    kind: 'Internship',
+    short: 'An agronomist can look at an olive tree and tell it’s unwell. I spent eight weeks working with one on a prototype that tries to do the same from a photo.',
     note: 'eight weeks',
     stack: ['Python', 'ONNX', 'Java', 'Spring Boot', 'PostgreSQL', 'Angular', 'Grafana'],
     highlights: [
@@ -57,6 +63,8 @@ export const roles: Role[] = [
     company: 'StudioLab',
     role: 'Software engineering intern, final-year project',
     period: 'Feb – Sep 2026',
+    kind: 'Final-year internship',
+    short: 'From a blank page to a live product, in 3 releases.',
     note: 'sole developer',
     stack: ['Laravel', 'PHP', 'MySQL', 'Blade', 'Alpine.js', 'Tailwind CSS', 'Stripe', 'Docker Compose', 'Nginx', 'GitLab CI'],
     highlights: [
@@ -72,6 +80,8 @@ export const roles: Role[] = [
     company: 'StudioLab',
     role: 'Software engineer, freelance',
     period: 'Oct 2026 – now',
+    kind: 'Freelance',
+    short: 'I look after the platform I built, and keep finding things to improve.',
     stack: ['Laravel', 'Stripe', 'Hosting provider API'],
     highlights: [
       'Kept on by StudioLab to maintain and improve StudioLabCloud',
@@ -81,32 +91,13 @@ export const roles: Role[] = [
   },
 ];
 
-export const route: Stop[] = [
-  { when: '2021', stop: 'ESPRIT, Tunis', detail: 'Engineering studies begin.' },
-  { when: '2023', stop: 'Sofinrec', detail: 'A meeting planner for about 20 staff.', role: 'Sofinrec' },
+export const studies: Study[] = [
+  { when: '2026', title: 'ESPRIT, Tunis', detail: 'Engineering degree, software architecture option' },
+  { when: '2026', title: 'AWS Academy Cloud Foundations', detail: 'Course badge' },
   {
     when: '2024',
-    stop: 'Cisco CCNA: Switching, Routing and Wireless Essentials',
-    detail: 'Cisco Networking Academy course badge',
-    proof: { label: 'Credly badge', href: 'https://www.credly.com/badges/2ad1de0f-d4fe-4e52-863b-0f301715123d' },
+    title: 'Cisco CCNA: Switching, Routing, and Wireless Essentials',
+    detail: 'Course badge on Credly',
+    href: 'https://www.credly.com/badges/2ad1de0f-d4fe-4e52-863b-0f301715123d',
   },
-  {
-    when: '2025',
-    stop: 'HMA4Tech',
-    detail: 'An image model for olive-tree anomalies.',
-    role: 'HMA4Tech',
-  },
-  {
-    when: '2026',
-    stop: 'AWS Academy Cloud Foundations',
-    detail: 'Course badge',
-  },
-  {
-    when: '2026',
-    stop: 'StudioLab',
-    detail: 'Final-year project: StudioLabCloud.',
-    role: 'StudioLab',
-  },
-  { when: '2026', stop: 'Graduation, ESPRIT', detail: 'Engineering degree in software engineering, SAE option.' },
-  { when: '2026', stop: 'Freelance, StudioLab', detail: 'Maintaining and improving StudioLabCloud.', role: 'StudioLab' },
 ];

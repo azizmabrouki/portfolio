@@ -1,39 +1,33 @@
 ---
 title: StudioLabCloud
-summary: StudioLabCloud is the web platform StudioLab uses to sell and support its cloud services. It brings together a public site, a client portal and a back office, with monthly Stripe payments, a support desk and an assistant that hands conversations to a person when needed. It has been in production since September 2026.
-teaser: The web platform StudioLab sells its cloud services through, built as a modular monolith with Stripe payments and a support desk.
-brief:
-  problem: Orders went through quotes by email or phone. StudioLab needed one product to sell its cloud services, bill them every month and support its clients, that a small team can keep running.
-  result: In production since September 2026, with **8** paying customers by November. A modular monolith where ==a replayed payment event is applied once==, a support desk whose assistant hands over to a person, and **1,214** automated tests.
+summary: The platform StudioLab sells its cloud services on. I designed it, built it alone and put it live in September 2026. By November, 8 customers were paying through it.
+teaser: The platform StudioLab sells its cloud services on, from the first sketch to paying customers.
 sheet: '01'
 period: Feb – Sep 2026
 role: Software engineering intern, final-year project
 company: StudioLab
-contribution:
-  - 'Designed the architecture: a Laravel modular monolith whose modules talk through PHP contracts, with decision records'
-  - 'Built the public site, the client portal and the back office: server-rendered Blade pages with Alpine.js and Tailwind CSS, from phone to desktop'
-  - Built monthly Stripe payments; each event is stored once under a uniqueness constraint before it is processed, with replay tests
-  - 'Built the support desk: tickets, client messaging and video calls through self-hosted Jitsi, with room tokens signed on the server'
-  - Built the support assistant and its handover to a person, with optional rephrasing by a local model under a daily quota
-  - Wrote 1,214 automated tests (Pest) and the GitLab CI pipeline that runs them, the style checks and a dependency audit on every push; deployed with Docker Compose and Nginx to a VPS
-# "What I'd change" stays hidden until it is written (optional field).
+links:
+  - label: Visit studiolabcloud.com
+    href: https://studiolabcloud.com
 facts:
   - label: My part
-    value: 'The whole website, from the public site to the client portal and the back office: architecture, interface design, implementation, tests and deployment'
+    value: All of it. Architecture, interface, code, tests and deployment
   - label: Team
-    value: Sole developer, reviewed every sprint by the product owner and a cloud engineer
+    value: One developer, reviewed every sprint by the product owner and a cloud engineer
   - label: Shape
     value: Final-year project, 7 Scrum sprints, 3 releases
   - label: Now
-    value: In production since September 2026; I maintain it as a freelancer
+    value: Live since September 2026. I look after it as a freelancer
 screens:
   - placeholder: '[Screenshot: the public site]'
     caption: 'The public site: StudioLab’s offers, open to anyone, with the way in to the client portal.'
     src: /shots/studiolabcloud/public-site.webp
+    size: [1440, 900]
     alt: 'StudioLabCloud’s public home page in French: StudioLab’s logo, a menu of cloud offers (virtual machines, cloud hosting, storage, telecom), a hero announcing GPU clusters, and the first pricing cards.'
   - placeholder: '[Screenshot: the client dashboard]'
     caption: 'The client portal: account health, the next renewals and each service’s usage.'
     src: /shots/studiolabcloud/dashboard.webp
+    size: [1600, 900]
     alt: 'The client dashboard in French: account health at 75%, upcoming renewals, a help card, and four services with their status, disk, RAM or storage usage, billing cycle and next renewal. The client’s name and order references are blurred.'
   - placeholder: '[Screenshot: checkout]'
     caption: 'Checkout: monthly prices before and after VAT, paid through Stripe.'
@@ -65,163 +59,99 @@ numbers:
   - value: '3'
     label: releases in 7 sprints
 decisions:
-  - title: One deployable, hard module boundaries
-    chose: A [[modular monolith]] in Laravel, whose modules talk ==only through explicit contracts== and DTOs.
+  - title: Expect the same message twice
+    chose: Write each Stripe event down before acting on it. The database refuses a second copy, so a repeat changes nothing.
+    over: Trusting every event to arrive exactly once.
+    why: Stripe sends an event again when it isn’t sure the first one arrived. Nobody should end up with two orders because of a slow network, so I replay events in the tests to check.
+    tradeoff: In the version I delivered in September, an event that fails halfway is recorded, but its retry looks like a repeat. A person has to pick it up.
+  - title: Make every release easy to undo
+    chose: Database changes in two steps. One release adds the new column, the next one removes the old.
+    over: Rolling the database back when a release goes wrong.
+    why: With real customers online, I asked what would happen if a release broke. The honest answer was that we had never been able to go back, and nobody had noticed because nobody had tried. With two steps, the previous version still runs on the new database, so going back means starting the old code again.
+    tradeoff: Removing a single column takes two releases, and for a while the old and the new live side by side.
+  - title: One application, with walls inside
+    chose: One Laravel application split into modules that talk through contracts.
     over: Microservices from the first release.
-    why: One team, one database and a first release to ship. Contracts give most of the separation microservices promise, without the network hops, the extra deployments and the distributed failures.
-    tradeoff: Nothing but discipline stops a module from reaching into another one. [[Architecture decision records|adr]] write down why each boundary exists, so it survives the next deadline.
-    node: contracts
-  - title: Webhooks that may arrive twice
-    chose: '[[Idempotent]] webhook processing: each payment event is stored once under a database uniqueness constraint and ==applied once==.'
-    over: Trusting every webhook to arrive exactly once.
-    why: 'Payment providers retry deliveries, and a replayed event must not charge a client twice: replay tests check that each event is applied once.'
-    tradeoff: One more piece of state to store and check on every event, and tests written for the replay cases.
-    node: billing
+    why: There was one developer, one database and one deadline. Walls inside the application gave me most of the separation without the extra servers, network calls and ways to fail.
+    tradeoff: Automated tests guard the contracts around messaging and the assistant’s handover. The other walls depend on whoever reviews the code.
   - title: An assistant that knows when to stop
-    chose: An assistant in PHP that finds the intent by keywords and answers from the client’s account and help articles, with ==a handover to a person== for refunds and anything it can’t solve.
-    over: A language model answering everything on its own.
-    why: Answers about a client’s own account must be right and predictable. A local model only rephrases, under a daily quota per client, so cost stays bounded and ==a wrong answer is never the last word==.
-    tradeoff: Keywords miss unusual wording, so the keyword list needs care, and some questions go to a person that a bigger model might have answered.
-    node: support
-diagram:
-  title: The system, simplified.
-  description: Visitors, clients and support agents use one Laravel application split into modules. Billing talks to Stripe and receives its webhooks; the support desk’s assistant can ask a local model to rephrase its answers. It runs in Docker Compose behind Nginx on a VPS.
-  alt: 'Architecture diagram. The public site and client portal, and the back office, reach a Laravel modular monolith, run with Docker Compose, over HTTPS. Inside it: accounts, catalogue, provisioning, billing, support desk, messaging and the module contracts. Billing sends charges to Stripe and receives its webhooks, applied once. The support desk’s assistant can ask a local model to rephrase an answer, under a daily quota. The application uses one database.'
-  columns: 6
-  rows: 4
-  groups:
-    - id: app
-      label: Laravel modular monolith · Docker Compose
-      x: 0
-      y: 1
-      w: 4
-      h: 2
-  nodes:
-    - id: clients
-      label: Public site · client portal
-      note: browse · order · pay · get help
-      kind: client
-      x: 0
-      y: 0
-      w: 2
-    - id: agents
-      label: Back office
-      note: support and admin
-      kind: client
-      x: 2
-      y: 0
-      w: 2
-    - id: accounts
-      label: Accounts
-      x: 0
-      y: 1
-    - id: catalogue
-      label: Catalogue
-      note: cloud services
-      x: 1
-      y: 1
-    - id: provisioning
-      label: Provisioning
-      x: 2
-      y: 1
-    - id: billing
-      label: Billing
-      note: monthly · VAT
-      accent: true
-      x: 3
-      y: 1
-    - id: support
-      label: Support desk
-      note: tickets · handover
-      accent: true
-      x: 0
-      y: 2
-    - id: messaging
-      label: Messaging
-      note: chat · video calls
-      x: 1
-      y: 2
-    - id: contracts
-      label: Module contracts
-      note: DTOs · decision records
-      kind: service
-      x: 2
-      y: 2
-      w: 2
-    - id: stripe
-      label: Stripe
-      note: payments
-      kind: external
-      x: 5
-      y: 1
-    - id: assistant
-      label: Local model
-      note: Ollama · rephrasing
-      kind: service
-      x: 0
-      y: 3
-    - id: database
-      label: Database
-      kind: store
-      x: 2
-      y: 3
-  edges:
-    - from: clients
-      to: app
-      label: HTTPS
-    - from: agents
-      to: app
-      label: HTTPS
-    - from: billing
-      to: stripe
-      label: charges
-    - from: stripe
-      to: billing
-      label: webhooks, applied once
-      dashed: true
-    - from: support
-      to: assistant
-      label: rephrase, daily quota
-      dashed: true
-    - from: app
-      to: database
-  narrow:
-    columns: 2
-    rows: 9.1
-    alt: 'Architecture diagram, drawn top to bottom. The public site and client portal, and the back office, reach a Laravel modular monolith, run with Docker Compose, over HTTPS. Inside it: accounts, catalogue, the module contracts, provisioning, messaging, the support desk and billing. Below it, the support desk’s assistant can ask a local model to rephrase an answer; billing sends charges to Stripe and receives its webhooks, applied once. The application uses one database.'
-    groups:
-      app: { x: 0, y: 1.3, w: 2, h: 4.45 }
-    nodes:
-      clients: { x: 0, y: 0 }
-      agents: { x: 1, y: 0 }
-      accounts: { x: 0, y: 1.75 }
-      catalogue: { x: 1, y: 1.75 }
-      contracts: { x: 0, y: 2.75, w: 2 }
-      provisioning: { x: 0, y: 3.75 }
-      messaging: { x: 1, y: 3.75 }
-      support: { x: 0, y: 4.75 }
-      billing: { x: 1, y: 4.75 }
-      assistant: { x: 0, y: 6.7 }
-      stripe: { x: 1, y: 6.7 }
-      database: { x: 0, y: 8.2 }
-    lanes:
-      database: left
+    chose: An assistant that recognises common questions, answers from the customer’s own account and the help articles, and passes refunds and anything it can’t solve to a person.
+    over: A language model answering everything by itself.
+    why: When someone asks about their own bill, a confident wrong answer is worse than no answer. A local model may reword a reply, under a daily limit, but it never decides what the reply says.
+    tradeoff: It works from keywords, so unusual wording gets past it, and a person ends up with some questions a bigger model could have answered.
+chapters:
+  - title: What I’d change
+    text:
+      - Two things, starting with payments. A failed event should be retried by the platform instead of waiting for someone to notice it.
+      - Then I’d give every module the contract tests that messaging and the assistant already have. They catch the shortcut you take when you’re tired, which is when you need them.
+map:
+  alt: 'Map of the system. The public site and client portal, and the back office, use one Laravel application. Inside it: accounts, catalogue, provisioning, support, messaging, billing and the module contracts between them. Billing sends charges to Stripe, which sends its messages back, each applied once. The support assistant can ask a local model to reword an answer, under a daily limit. The application uses one database.'
+  frame: { label: One Laravel application, x: 0, y: 1.05, w: 3, h: 3.15 }
+  blocks:
+    - { id: clients, label: Site and portal, x: 0, y: 0, w: 1.5 }
+    - { id: agents, label: Back office, x: 1.5, y: 0, w: 1.5 }
+    - { id: accounts, label: Accounts, x: 0, y: 1.42 }
+    - { id: catalogue, label: Catalogue, x: 1, y: 1.42 }
+    - { id: provisioning, label: Provisioning, x: 2, y: 1.42 }
+    - { id: support, label: Support, x: 0, y: 2.32 }
+    - { id: messaging, label: Messaging, x: 1, y: 2.32 }
+    - { id: billing, label: Billing, x: 2, y: 2.32 }
+    - { id: contracts, label: Module contracts, x: 0, y: 3.22, w: 3 }
+    - { id: stripe, label: Stripe, x: 3.45, y: 2.32 }
+    - { id: assistant, label: Local model, x: 0, y: 4.6 }
+    - { id: database, label: Database, x: 1.5, y: 4.6, w: 1.5 }
+  lines:
+    - [clients, frame]
+    - [agents, frame]
+    - [billing, stripe]
+    - [frame, assistant]
+    - [frame, database]
+journey:
+  - place: Before
+    title: An order used to be an email.
+    text:
+      - If you wanted a server from StudioLab, you sent an email or picked up the phone. Someone wrote you a quote. Invoices and questions were handled one by one, outside any platform.
+      - That works for a while. Then you get more customers.
+  - place: Site and portal
+    title: A customer opens the site.
+    text:
+      - A customer opens the site, picks a service, pays and gets on with their day. In their portal they can see what they have and when it renews. If something goes wrong they can open a ticket, send a message or get on a video call, and the team sees it from the back office.
+      - 'I built all three sides: the public site, the client portal and the back office.'
+    lit: [clients, agents]
+    screen: 1
+  - place: Module contracts
+    title: Behind it, everything shares one application.
+    text:
+      - Money, services and people had to live in one application ==without getting in each other’s way==. A bug in billing costs a customer real money. A lost message can cost StudioLab the customer.
+      - It also had to make sense to whoever opens the code after me. That ruled out a few clever ideas, and I don’t miss them.
+    lit: [contracts, frame]
+    decision: 3
+    note: modular-monolith-first
+  - place: Billing and Stripe
+    title: They pay.
+    lit: [billing, stripe]
+    decision: 1
+    screen: 3
+  - place: Provisioning
+    title: The service sets itself up.
+    text:
+      - The internship ended in September. In October I was back as a freelancer, working on what the first version had left to people.
+      - Someone at StudioLab still had to prepare each new service by hand. Now the standard offers set themselves up, and customers can see how their service is doing, with figures from the hosting provider that refresh every 15 seconds.
+    lit: [provisioning, catalogue]
+    screen: 2
+  - place: Support and assistant
+    title: They need help.
+    lit: [support, assistant, messaging]
+    decision: 4
+    screen: 4
+  - place: Database
+    title: Meanwhile, I release a new version.
+    lit: [database]
+    decision: 2
+  - place: The whole application
+    title: Working with AI
+    text:
+      - The structure, the rules between modules and what had to be tested were my decisions. Claude and Copilot wrote a lot of the code inside those lines. I read it, reworked what I didn’t like and tested it before it went in. I kept the payment code for myself.
+      - Code that arrives fast needs something that can say no. On every push, GitLab runs the 1,214 tests, the style checks and a security audit of the dependencies used in production, and nothing merges until they pass.
+    lit: [frame]
 ---
-
-## Context
-
-StudioLab sells cloud services to small businesses: hosting, virtual machines, storage and business email. Before StudioLabCloud, orders went through quotes by email or phone. StudioLabCloud is the platform where those clients discover the offers on the public site, then order the services, pay for them every month and get help when something goes wrong.
-
-I designed and built it as my final-year engineering project, from February to September 2026, and owned the whole chain: system architecture, interface design, implementation, tests and deployment. It shipped in three releases over seven Scrum sprints.
-
-## The problem
-
-Three concerns had to live in one product <mark>without tangling</mark>. **Money:** monthly payments, with VAT, where a bug costs a client real money. **Services:** what each client has ordered and what is running for them. **People:** tickets, messages and video calls with the support team, where a stalled conversation loses a client.
-
-And <mark>a small team had to be able to run it</mark> and change it after I leave. That ruled out anything clever for its own sake.
-
-## What I built
-
-The whole website: the public site, the client portal and the back office, as server-rendered pages that work from phone to desktop. Behind them, a Laravel application split into modules with explicit contracts, so <mark>billing never reaches into support</mark> and support never reaches into billing. Monthly Stripe payments, with webhook processing that is safe to replay. A support desk with tickets, client messaging and video calls. In the last sprint, an assistant for first-level support that answers from the client’s account and help articles, and <mark>hands the conversation to a person</mark> for refunds and anything it can’t solve.
-
-Around it: **1,214 automated tests**, architecture decision records, database migrations in two steps so a rollback never touches the data, and a GitLab CI pipeline that blocks any merge until the tests pass. It runs in Docker Compose behind Nginx on a VPS, and has been in production since September 2026.

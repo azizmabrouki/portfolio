@@ -1,82 +1,78 @@
+@font-face {
+  font-family: Familjen Grotesk;
+  src: url('/fonts/familjen-grotesk-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 /*
- * Design tokens: the only place colours, type, spacing and motion are defined.
- * Components read these custom properties and never hard-code values.
+ * Design tokens: colours, type, spacing and motion for the pages. The painted rooms and
+ * their beams have their own list, config/rooms.ts, which the 3D stage reads too.
  *
- * The Swiss look: off-white paper, near-black ink and one red. Bright red (#ff3300) is only
- * ever a surface under black text (5.7:1); as text on paper it would be 3.3:1, so red text
- * uses the deep red (5.2:1). Contrast ratios are noted next to every text colour.
+ * Reading happens on warm paper in near-black ink. Sky blue is only ever a surface under
+ * ink; indigo is the colour of links and numbers. Ratios are noted next to text colours.
  */
 
 :root {
   color-scheme: light;
 
   /* ---- Paper ---- */
-  --bg: #f4f4f0;
-  --surface: #e6e6e1; /* picture panels, folded Work panels */
-  --surface-raised: #ebebe6; /* screenshot frames */
-  --surface-sunk: #ecece7; /* the diagram's frame */
+  --bg: #f7e9db;
+  --room-paper: var(--bg);
+  --surface-raised: #fdf5ec; /* screenshot frames, diagram boxes */
+  --surface-sunk: #eddcca; /* the diagram's frame */
 
   /* ---- Ink ---- */
-  --text: #111111; /* 17.1:1 on --bg */
-  --text-body: #111111;
-  --text-soft: #2b2b28; /* 13.6:1 on --bg */
-  --text-muted: #55554f; /* 6.8:1 on --bg */
-  --text-faint: #5c5c56; /* 6.1:1 on --bg */
-  --ink-fill: #111111; /* primary buttons, slot badges, the Contact band */
-  --on-ink: #ffffff; /* 18.9:1 on --ink-fill */
+  --text: #1d1a17; /* 14.5:1 on --bg */
+  --text-body: #1d1a17;
+  --text-soft: #36312b; /* 10.8:1 on --bg */
+  --text-muted: #5a5248; /* 6.4:1 on --bg */
+  --text-faint: #635a4f; /* 5.7:1 on --bg */
+  --ink-fill: #1d1a17;
+  --on-ink: #fbf7ef;
 
-  /* ---- Red: the one colour ---- */
-  --red: #ff3300; /* surfaces only: the stack strip, hovered buttons, an open step */
-  --red-text: #c42800; /* 5.2:1 on --bg: accents, numbers, the headline's last line */
-  --on-red: #000000; /* 5.7:1 on --red */
-  --red-wash: rgb(255 51 0 / 0.14); /* <mark> */
+  /* ---- Rooms ---- */
+  --on-room: #fbf7ef; /* text on the dark walls, 5.1:1 or better on each; ink on the light ones, 8.5:1 or better */
+  --beam: #f4efe6;
+
+  /* ---- Accents ---- */
+  --accent: #8fcdf2; /* surfaces only, under ink */
+  --on-accent: #1d1a17; /* 10.0:1 on --accent */
+  --accent-text: #383785; /* 8.6:1 on --bg */
+  --accent-wash: rgb(124 195 238 / 0.45); /* <mark> */
 
   /* ---- Lines ---- */
-  --line-strong: #111111; /* section rules, frames */
-  --line: rgb(17 17 17 / 0.12);
-  --line-soft: rgb(17 17 17 / 0.06);
-  --line-faint: rgb(17 17 17 / 0.08);
-  --line-text: rgb(17 17 17 / 0.45); /* diagram arrows */
-  --bar-bg: rgb(244 244 240 / 0.82); /* the frosted top bar */
+  --line-strong: #1d1a17;
+  --line: rgb(29 26 23 / 0.16);
+  --line-soft: rgb(29 26 23 / 0.07);
+  --line-faint: rgb(29 26 23 / 0.1);
+  --line-text: rgb(29 26 23 / 0.5); /* diagram arrows */
 
-  /* ---- The architecture diagram and the 404 drawing ---- */
-  --surface-blue: #ffffff; /* contracts and services I built */
-  --blue-line: #111111;
-  --blue-label: #111111;
-  --blue-wash: rgb(17 17 17 / 0.04);
-  --surface-gold: rgb(255 51 0 / 0.08); /* where a decision lives */
-  --gold-glow: rgb(255 51 0 / 0.35);
-  --surface-plate: #e2e2dc;
-  --plate-edge: rgb(17 17 17 / 0.16);
-  --plate-drop: rgb(0 0 0 / 0.12);
+  /* ---- The architecture diagram ---- */
+  --surface-service: #ffffff; /* contracts and services I built */
+  --group-line: #1d1a17;
+  --group-label: #1d1a17;
+  --group-wash: rgb(29 26 23 / 0.04);
+  --surface-accent: #e3dcec; /* where a decision lives */
+  --accent-glow: rgb(56 55 133 / 0.35);
 
-  /* ---- Type: Archivo, one variable file; its width axis carries the condensed display face ---- */
-  --font: var(--font-archivo), 'Helvetica Neue', Arial, sans-serif;
-  --stretch-display: 75%;
-  --tracking-hero: -0.045em;
-  --text-hero: clamp(46px, 14.2vw, 120px); /* phones and tablets: the longest line fills the width */
-  --text-section: clamp(44px, 8vw, 112px); /* section headings */
-  --text-h2: clamp(42px, 4.8vw, 76px); /* page headings in case studies */
-  --text-lede: clamp(18px, 1.45vw, 21px);
-  --text-body-size: 17px;
+  /* ---- Type ---- */
+  --font: 'Familjen Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  /* --font-title is Trench Slab: astro.config.mjs */
+  --text-h2: clamp(32px, 3.8vw, 64px); /* page headings in case studies */
+  --text-body-size: 18px;
 
   /* ---- Layout ---- */
-  --pad: clamp(24px, 4.4vw, 64px); /* inside edge of every section and page */
-  --gutter: clamp(20px, 3.2vw, 48px); /* the top bar's edge */
+  --pad: clamp(20px, 3.4vw, 56px); /* inside edge of every section and page */
+  --gutter: var(--pad);
   --target: 44px; /* smallest touch target */
 
-  /* ---- Focus ---- */
-  --focus: 3px solid var(--red-text);
-  --focus-offset: 4px;
+  /* ---- Focus: sky blue ringed with ink shows on every room and on paper ---- */
+  --focus: 3px solid var(--accent);
+  --focus-offset: 3px;
 
   /* ---- Motion ---- */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.2, 0.85, 0.2, 1);
   --dur-fast: 180ms;
-  --dur-reveal: 1100ms;
-}
-
-@media (min-width: 1024px) {
-  :root {
-    --text-hero: min(8.4vw, 11.5vh, 144px); /* the longest line fills 7 of 12 columns; short screens cap it */
-  }
 }

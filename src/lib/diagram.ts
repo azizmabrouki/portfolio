@@ -57,7 +57,7 @@ export interface DiagramSpec {
 export interface NarrowPlacement {
   columns: number;
   rows: number;
-  nodes: Record<string, { x: number; y: number; w?: number | undefined }>;
+  nodes: Record<string, { x: number; y: number; w?: number | undefined; label?: string | undefined; note?: string | undefined }>;
   groups?: Record<string, { x: number; y: number; w?: number | undefined; h: number }> | undefined;
   lanes?: Record<string, Lane> | undefined;
 }
@@ -70,7 +70,7 @@ export function narrowSpec(spec: DiagramSpec, narrow: NarrowPlacement): DiagramS
     rows: narrow.rows,
     nodes: spec.nodes.map((node) => {
       const place = narrow.nodes[node.id];
-      return place ? { ...node, ...place, w: place.w ?? 1 } : node;
+      return place ? { ...node, ...place, w: place.w ?? 1, label: place.label ?? node.label, note: place.note ?? node.note } : node;
     }),
     groups: spec.groups?.map((group) => {
       const place = narrow.groups?.[group.id];
