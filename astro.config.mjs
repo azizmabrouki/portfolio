@@ -8,6 +8,7 @@ export default defineConfig({
   site: 'https://aziz-mabrouki.mabrouki.workers.dev',
 
   output: 'static',
+  devToolbar: { enabled: false },
   build: {
     // /notes/foo/index.html style URLs, served by Cloudflare without redirects.
     format: 'directory',
@@ -15,20 +16,16 @@ export default defineConfig({
     inlineStylesheets: 'always',
   },
 
-  // Downloaded from Fontsource at build time and self-hosted from /_astro/fonts.
-  // Archivo is one variable file with both axes (weight 100–900, width 62–125%), so every
-  // weight and width the design uses costs a single download. Astro generates a
-  // metric-matched fallback, so text paints at once in the fallback and swaps with no
-  // layout shift. The family becomes the --font-archivo variable in tokens.css.
+  // Titles. Fontshare lets a site host this font but not share its file, so it stays out of
+  // this public repo: each build downloads it, unless node_modules/.astro still has it.
   fonts: [
     {
-      provider: fontProviders.fontsource(),
-      name: 'Archivo',
-      cssVariable: '--font-archivo',
-      weights: ['100 900'],
+      provider: fontProviders.fontshare(),
+      name: 'Trench Slab',
+      cssVariable: '--font-title',
+      weights: [700],
       styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
+      fallbacks: ['sans-serif'],
     },
   ],
 });

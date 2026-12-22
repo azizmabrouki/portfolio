@@ -1,0 +1,28 @@
+---
+/** A figure as flat SVG: the ten strokes, cut exactly as the 3D beams are. */
+import { ACCENT, bounds, corners, strokes, type FigureName } from '@/lib/beams/figures';
+
+interface Props {
+  figure: FigureName;
+  phone?: boolean;
+  /** Thicker strokes, so a small icon stays readable. */
+  bold?: number;
+  class?: string;
+  style?: string;
+  /** Astro's style scope, handed on so the parent's styles reach the drawing. */
+  [scope: `data-astro-cid-${string}`]: boolean;
+}
+const { figure, phone = false, bold = 1, class: className, style, ...scope } = Astro.props;
+const n = (v: number): string => String(+v.toFixed(3));
+const path = (points: [number, number][]): string => points.map(([x, y]) => `${n(x)},${n(-y)}`).join(' ');
+
+const list = strokes(figure, phone).map((s) => ({ ...s, w: s.w * bold }));
+const box = bounds(list);
+const shapes = list.map((s, i) => ({ points: path(corners(s)), accent: i === ACCENT }));
+---
+
+<svg {...scope} class={className} style={style} viewBox={`${n(box.x)} ${n(-box.y)} ${n(box.w)} ${n(box.h)}`} aria-hidden="true" focusable="false">
+  {
+    shapes.map(({ points, accent }) => <polygon points={points} class={accent ? 'accent' : undefined} />)
+  }
+</svg>

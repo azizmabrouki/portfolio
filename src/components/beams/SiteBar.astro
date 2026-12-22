@@ -1,0 +1,239 @@
+---
+/**
+ * The menu: a bar on top and, on phones, a dock at the thumb. Each item's icon is its own
+ * section's figure. The stage marks the current item and sets the colour (`data-on`) from
+ * what lies behind.
+ */
+import Strokes from './Strokes.astro';
+import { nav } from '@/config/home';
+import { site } from '@/config/site';
+
+interface Props {
+  home?: boolean;
+}
+const { home = true } = Astro.props;
+const base = home ? '' : '/';
+/** Contact closes every page, so it never leaves the one being read. */
+const items = nav.map((item) => ({ ...item, href: item.href === '#contact' ? item.href : base + item.href }));
+---
+
+<header class="bar" data-bar="top" data-on="light">
+  <a class="brand" href={home ? '#top' : '/'}>{site.shortName}</a>
+  <nav aria-label="Main">
+    <ul>
+      {
+        items.map((item) => (
+          <li>
+            <a href={item.href} data-for={item.covers.join(' ')}>
+              <Strokes figure={item.figure} bold={1.25} class="icon" />
+              <span class="word">{item.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<nav class="dock" aria-label="Sections" data-bar="bottom" data-on="light">
+  {
+    items.map((item) => (
+      <a href={item.href} data-for={item.covers.join(' ')}>
+        <Strokes figure={item.figure} bold={1.25} class="icon" />
+        {item.short ?? item.label}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .bar,
+  .dock {
+    position: fixed;
+    z-index: 40;
+    left: 0;
+    right: 0;
+    color: var(--on-room);
+    transition: color 200ms;
+  }
+
+  .bar {
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 14px var(--pad);
+    font-weight: 600;
+    font-size: 16px;
+  }
+
+  /* On paper, text scrolls underneath: the bar gets the paper's colour. */
+  .bar::before,
+  .dock::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -18px;
+    z-index: -1;
+    background: linear-gradient(var(--bg) 75%, transparent);
+    opacity: 0;
+    transition: opacity 200ms;
+    pointer-events: none;
+  }
+
+  /* Text passes under the dock everywhere: it takes the colour of the room behind it (stage.ts). */
+  .dock::before {
+    inset: -20px 0 0;
+    background: linear-gradient(transparent, var(--under, transparent) 30%);
+    opacity: 1;
+  }
+
+  [data-on='paper'],
+  [data-on='ink'] {
+    color: var(--text);
+  }
+
+  [data-on='paper']::before,
+  [data-solid]::before {
+    opacity: 1;
+  }
+
+  .bar[data-solid]::before {
+    background: linear-gradient(var(--under) 75%, transparent);
+  }
+
+  /* Without JavaScript nothing tells the bars what is behind them: the top one stays at the
+     top of the page, the dock gets a colour of its own. */
+  :global(html:not(.js)) .bar {
+    position: absolute;
+  }
+
+  :global(html:not(.js)) .dock {
+    background: var(--ink-fill);
+    color: var(--on-ink);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--target);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  ul {
+    display: flex;
+    gap: clamp(16px, 2.2vw, 36px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .icon {
+    flex: none;
+    width: auto;
+    max-width: 32px;
+    height: 20px;
+    overflow: visible;
+    fill: currentColor;
+  }
+
+  .icon :global(polygon) {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 600ms var(--ease-out);
+  }
+
+  .word {
+    position: relative;
+  }
+
+  .word::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 2.5px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 500ms var(--ease-out);
+  }
+
+  a[aria-current] .word::after {
+    transform: none;
+    transform-origin: left;
+  }
+
+  @media (hover: hover) {
+    a:hover .word::after {
+      transform: none;
+      transform-origin: left;
+    }
+
+    a:hover .icon :global(polygon:nth-child(odd)) {
+      transform: rotate(180deg);
+    }
+
+    a:hover .icon :global(polygon:nth-child(even)) {
+      transform: rotate(-180deg);
+    }
+  }
+
+  .dock {
+    display: none;
+  }
+
+  /* Tablets: the names are enough. */
+  @media (max-width: 1080px) {
+    .bar .icon {
+      display: none;
+    }
+  }
+
+  @media (max-width: 819px) {
+    .bar nav {
+      display: none;
+    }
+
+    .dock {
+      bottom: 0;
+      display: flex;
+      padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+      font-weight: 600;
+      font-size: 12.5px;
+      line-height: 1;
+    }
+
+    .dock a {
+      position: relative;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      min-height: 54px;
+    }
+
+    .dock .icon {
+      height: 17px;
+    }
+
+    .dock a::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 22%;
+      right: 22%;
+      height: 3px;
+      background: currentColor;
+      transform: scaleX(0);
+      transition: transform 500ms var(--ease-out);
+    }
+
+    .dock a[aria-current]::after {
+      transform: none;
+    }
+  }
+</style>

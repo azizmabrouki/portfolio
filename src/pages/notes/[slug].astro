@@ -1,16 +1,17 @@
 ---
 /**
- * A note: the title and one-line summary, then the text between a contents rail (wide
- * screens) and an aside on where the idea shows up in real work. Glossary terms in the
- * text open their definition in place (components/site/Glossary.astro). It ends with the
- * case study behind the note and a way to get in touch.
+ * A note: the title, then the answer before the argument. The short version comes first in big
+ * type, the reasons follow as switches to try (components/note/Tryout.astro), then the full text
+ * with its headings alongside. Glossary terms open their definition in place
+ * (components/site/Glossary.astro). It ends with where the idea shows up in real work.
  */
-import { getEntry, render, type CollectionEntry } from 'astro:content';
+import { getEntry, type CollectionEntry } from 'astro:content';
 import PageLayout from '@/layouts/PageLayout.astro';
-import { formatDate, getNotes, readingMinutes, shortDate } from '@/lib/content';
+import Scene from '@/components/beams/Scene.astro';
+import Tryout from '@/components/note/Tryout.astro';
+import { formatDate, getNotes, readingMinutes, sections, shortDate } from '@/lib/content';
 import { plain } from '@/lib/rich';
-import { mailto } from '@/config/site';
-import { work } from '@/config/work';
+import { rooms } from '@/config/rooms';
 
 export async function getStaticPaths() {
   const notes = await getNotes();
@@ -22,205 +23,139 @@ interface Props {
 }
 
 const { note } = Astro.props;
-const { Content, headings } = await render(note);
-const { title, summary, date, tags, where } = note.data;
-const contents = headings.filter((heading) => heading.depth === 2);
+const { title, summary, date, short, tryout, where } = note.data;
+const { opening, parts } = sections(note.rendered?.html ?? '');
 const related = note.data.related ? await getEntry('projects', note.data.related) : undefined;
 const relatedLive = related && !related.data.draft ? related : undefined;
-const slot = relatedLive ? work.find((item) => item.project === relatedLive.id) : undefined;
 ---
 
-<PageLayout title={title} description={plain(summary)} type="article" publishedTime={date} top="note-title">
-  <article aria-labelledby="note-title">
-    <header class="wrap hero">
+<PageLayout title={title} description={plain(summary)} type="article" publishedTime={date} themeColor={rooms.pink.flat}>
+  <Scene slot="hero" figure="rack" room="pink" id="top" labelledby="note-title" hold="none" away grab nav="">
+    <div class="intro">
       <p class="kick">
-        <span class="dot" aria-hidden="true">
-          <svg width="12" height="14" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-            <path d="M2 3h8M2 7h8M2 11h5"></path>
-          </svg>
-        </span>
-        <span>
-          Note · <time class="tab" datetime={date.toISOString().slice(0, 10)} title={formatDate(date)}>{shortDate(date)}</time> ·
-          {readingMinutes(note.body)} min read
-        </span>
+        Note, <time class="tab" datetime={date.toISOString().slice(0, 10)} title={formatDate(date)}>{shortDate(date)}</time>,{' '}
+        {readingMinutes(note.body)} min read
       </p>
       <h1 id="note-title" class="disp h1">{title}</h1>
       <p class="lede">{plain(summary)}</p>
-      {
-        tags.length > 0 && (
-          <ul class="tags" aria-label="Tags">
-            {tags.map((tag) => (
-              <li>{tag}</li>
-            ))}
-          </ul>
-        )
-      }
-    </header>
-
-    <div class="wrap body">
-      {
-        contents.length > 1 && (
-          <nav class="side" aria-label="In this note">
-            <p class="lbl">In this note</p>
-            <ol>
-              {contents.map((heading) => (
-                <li>
-                  <a href={`#${heading.slug}`}>{heading.text}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )
-      }
-
-      <div class="art">
-        <Content />
-      </div>
-
-      {
-        where && (
-          <aside class="where" aria-label="Where this shows up">
-            <p class="lbl">Where this shows up</p>
-            <p>{where.text}</p>
-            {relatedLive || !where.href.startsWith('/projects/') ? <a href={where.href}>{where.label}</a> : null}
-          </aside>
-        )
-      }
     </div>
+  </Scene>
+
+  {
+    short && (
+      <section class="answer" data-tone="ink" data-solid style={`--room:${rooms.sky.flat}`} aria-labelledby="the-short-version">
+        <h2 id="the-short-version" class="lbl">The short version</h2>
+        <p class="title">{short}</p>
+      </section>
+    )
+  }
+  {tryout && <Tryout tryout={tryout} />}
+
+  <article class="wrap essay" aria-labelledby="note-title">
+    <div class="art lead" set:html={opening} />
+    {
+      parts.map(({ id, heading, body }) => (
+        <section class="row" aria-labelledby={id}>
+          <h2 id={id} set:html={heading} />
+          <div class="art" set:html={body} />
+        </section>
+      ))
+    }
   </article>
 
-  <section class="wrap next" aria-label="Keep reading">
-    {
-      relatedLive && (
-        <a class="ncard" href={`/projects/${relatedLive.id}/`}>
-          <span class="lbl">The case study behind this note</span>
-          <span class="t">
-            {slot && <span class="badge">{slot.slot}</span>}
-            {relatedLive.data.title}
-          </span>
-          <p>{relatedLive.data.teaser ?? plain(relatedLive.data.summary)}</p>
-        </a>
-      )
-    }
-    <div class="ncard">
-      <span class="lbl">Weighing the same call?</span>
-      <p>Tell me what you are building and I'll reply within 48 hours.</p>
-      <div class="cta">
-        <a class="btn btn-gold" href={mailto()}>Email me</a>
-        <a class="btn btn-ghost" href="/#work">All work</a>
-      </div>
-    </div>
-  </section>
+  {
+    where && (relatedLive || !where.href.startsWith('/projects/')) && (
+      <a class="wrap where" href={where.href}>
+        <span class="lbl">Where this shows up</span>
+        {relatedLive && <span class="name title">{relatedLive.data.title}</span>}
+        <span class="how">
+          {where.text} <span class="go">{where.label}</span>
+        </span>
+      </a>
+    )
+  }
 </PageLayout>
 
 <style>
-  .hero {
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-    padding-top: clamp(64px, 8vw, 120px);
-    padding-bottom: 64px;
+  .intro {
+    max-width: min(47vw, 800px);
   }
 
   .kick {
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 16px;
+    margin: 0 0 18px;
     font-weight: 600;
-    font-size: 16px;
-    color: var(--text-muted);
-  }
-
-  .dot {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 2px var(--red-text);
-    color: var(--red-text);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
+    font-size: 18px;
   }
 
   .h1 {
-    font-size: clamp(48px, 7.4vw, 124px);
-    max-width: 11em;
+    margin-left: -0.03em;
+    font-size: clamp(32px, min(4.3vw, 8.4svh), 84px);
   }
 
   .lede {
-    margin: 0;
-    max-width: 30em;
-    font-size: clamp(20px, 1.9vw, 27px);
-    line-height: 1.4;
-    letter-spacing: -0.01em;
+    margin: 26px 0 0;
+    max-width: 28em;
+    font-size: clamp(18px, 1.5vw, 24px);
+    line-height: 1.45;
   }
 
-  .tags {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+  @media (max-width: 819px) {
+    .intro {
+      max-width: none;
+    }
+
+    .lede {
+      margin-top: 16px;
+    }
   }
 
-  .tags li {
-    padding: 8px 14px;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    font-weight: 600;
-    font-size: 14px;
-    color: var(--text-soft);
+  .answer {
+    padding: clamp(48px, 5.4vw, 88px) var(--pad) clamp(56px, 6vw, 100px);
+    background: var(--room);
   }
 
-  .body {
+  .answer .lbl {
+    color: var(--text);
+  }
+
+  .answer p {
+    margin: 14px 0 0;
+    max-width: 24em;
+    font-size: clamp(26px, 4vw, 70px);
+    line-height: 1.1;
+    text-wrap: pretty;
+  }
+
+  /* Headings on the left stay beside their text; the opening starts on the text's edge. */
+  .essay {
+    --gap: 48px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 40em) minmax(0, 1fr);
-    gap: 48px;
-    padding-top: 56px;
-    padding-bottom: 120px;
-    box-shadow: inset 0 1px 0 var(--line);
+    gap: clamp(60px, 6vw, 96px);
+    padding-block: clamp(60px, 7vw, 112px) clamp(72px, 7vw, 112px);
   }
 
-  .side {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    align-self: start;
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 18px var(--gap);
+    align-items: start;
+  }
+
+  .row h2 {
     position: sticky;
-    top: 104px;
-  }
-
-  .side ol {
-    list-style: none;
+    top: 96px;
     margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    font-size: clamp(28px, 2.9vw, 50px);
+    scroll-margin-top: 96px;
   }
 
-  .side a {
-    display: flex;
-    align-items: center;
-    min-height: var(--target);
-    color: var(--text-muted);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 15px;
-    line-height: 1.3;
-  }
-
-  .side a:hover {
-    color: var(--red-text);
+  .lead {
+    margin-left: calc((100% - var(--gap)) / 3 + var(--gap));
   }
 
   /* The text, written in Markdown. */
   .art {
-    grid-column: 2;
+    max-width: 40em;
     display: flex;
     flex-direction: column;
     gap: 22px;
@@ -234,27 +169,17 @@ const slot = relatedLive ? work.find((item) => item.project === relatedLive.id) 
     color: var(--text-body);
   }
 
-  .art > :global(p:first-child) {
+  .lead > :global(p:first-child) {
     font-size: clamp(21px, 1.8vw, 24px);
     line-height: 1.55;
     color: var(--text);
-  }
-
-  .art :global(h2) {
-    margin: 44px 0 0;
-    font-weight: 700;
-    font-size: clamp(28px, 2.6vw, 40px);
-    letter-spacing: -0.02em;
-    line-height: 1.05;
-    color: var(--text);
-    scroll-margin-top: 96px;
   }
 
   .art :global(strong) {
     color: var(--text);
   }
 
-  /* A list of gains: each item opens with its point in bold, gold. */
+  /* A list of gains: each item opens with its point in bold, indigo. */
   .art :global(ul) {
     list-style: none;
     margin: 0;
@@ -273,10 +198,10 @@ const slot = relatedLive ? work.find((item) => item.project === relatedLive.id) 
     display: block;
     margin-bottom: 6px;
     font-size: 20px;
-    color: var(--red-text);
+    color: var(--accent-text);
   }
 
-  /* A numbered list: gold badges. */
+  /* A numbered list: sky blue badges. */
   .art :global(ol) {
     list-style: none;
     margin: 0;
@@ -303,131 +228,67 @@ const slot = relatedLive ? work.find((item) => item.project === relatedLive.id) 
     height: 30px;
     margin-top: 2px;
     border-radius: 50%;
-    background: var(--red);
-    color: var(--on-red);
-    font-weight: 800;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
     font-size: 14px;
     flex: none;
   }
 
-  /* "The short version" */
-  .art :global(.short) {
-    margin-top: 48px;
-    padding: 28px 0 0;
-    border-top: 1px solid var(--line-strong);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .art :global(.short h2) {
-    margin: 0;
-    font-weight: 600;
-    font-size: 13px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--red-text);
-  }
-
-  .art :global(.short p) {
-    font-size: clamp(21px, 1.9vw, 26px);
-    line-height: 1.45;
-    letter-spacing: -0.01em;
-    color: var(--text);
-  }
-
   .where {
-    grid-column: 3;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    align-self: start;
-    position: sticky;
-    top: 104px;
-    padding: 18px 0 0;
-    border-top: 1px solid var(--line-strong);
-  }
-
-  .where p:not(.lbl) {
-    margin: 0;
-    font-size: 16px;
-    line-height: 1.5;
-    color: var(--text-muted);
-  }
-
-  .where a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--target);
-    font-weight: 600;
-    font-size: 16px;
-    text-underline-offset: 4px;
-  }
-
-  .next {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
-    gap: 0 32px;
-    padding-bottom: 120px;
-  }
-
-  .ncard {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 32px 0;
-    border-top: 1px solid var(--line-strong);
-    text-decoration: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 10px 48px;
+    align-items: baseline;
+    padding-block: 44px 110px;
+    border-top: 3px solid var(--text);
     color: var(--text);
-    transition: color var(--dur-fast);
+    text-decoration: none;
   }
 
-  a.ncard:hover {
-    color: var(--red-text);
+  .where .name {
+    font-size: clamp(34px, 4.4vw, 76px);
   }
 
-  .ncard .t {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    font-weight: 800;
-    font-stretch: var(--stretch-display);
-    font-size: clamp(32px, 3.4vw, 52px);
-    letter-spacing: -0.03em;
-    line-height: 0.95;
-    text-transform: uppercase;
-  }
-
-  .ncard p {
-    margin: 0;
-    font-size: 17px;
+  .where .how {
+    grid-column: 2;
+    max-width: 34em;
+    font-size: 18px;
     line-height: 1.5;
-    color: var(--text-muted);
   }
 
-  .cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 24px;
-    align-items: center;
+  .where .go {
+    display: inline-block;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
   }
 
-  @media (max-width: 1100px) {
-    .body {
+  .where:hover :is(.name, .go) {
+    color: var(--accent-text);
+  }
+
+  @media (max-width: 819px) {
+    .row,
+    .where {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .side {
-      display: none;
-    }
-
-    .art,
-    .where {
-      grid-column: 1;
-    }
-
-    .where {
+    .row h2 {
       position: static;
+    }
+
+    .lead {
+      margin-left: 0;
+    }
+
+    .where {
+      padding-block: 28px 80px;
+    }
+
+    .where .how {
+      grid-column: 1;
     }
   }
 

@@ -1,54 +1,30 @@
 ---
 /**
- * Case studies, notes and the 404, in the v5 Swiss look: the home page's top bar (its
- * anchors pointing back home), <main>, and the Contact section as the footer. The 404 gets
- * only the footer's base line.
+ * Case studies, notes and the 404: the menu, a painted room for the opening (the `hero`
+ * slot, a Scene), the text on a sheet of paper, and the contact room that closes every page.
  */
+import type { ComponentProps } from 'astro/types';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import SwissBar from '@/components/swiss/SwissBar.astro';
-import ContactSection from '@/components/swiss/ContactSection.astro';
+import SiteBar from '@/components/beams/SiteBar.astro';
+import ContactScene from '@/components/beams/ContactScene.astro';
 import Glossary from '@/components/site/Glossary.astro';
 
-interface Props {
-  title?: string;
-  description?: string;
-  type?: 'website' | 'article';
-  publishedTime?: Date;
-  /** Id of the page's title. Kept for the pages that pass it; "Back to top" goes to the top. */
-  top?: string;
-  /** The 404: the slim footer, no canonical URL. */
-  lost?: boolean;
-}
-
-const { top: _top, lost = false, ...meta } = Astro.props;
+type Props = ComponentProps<typeof BaseLayout>;
 ---
 
-<BaseLayout {...meta} noCanonical={lost}>
+<BaseLayout {...Astro.props}>
   <slot name="head" slot="head" />
-  <div class:list={['page', { lost }]}>
-    <SwissBar home={false} />
-    <main id="main">
-      <slot />
-    </main>
-    <ContactSection home={false} slim={lost} />
-  </div>
-  {!lost && <Glossary />}
+  <SiteBar home={false} />
+  <main id="main">
+    <slot name="hero" />
+    {
+      Astro.slots.has('default') && (
+        <div class="sheet" data-cover data-tone="paper">
+          <slot />
+        </div>
+      )
+    }
+  </main>
+  <ContactScene />
+  <Glossary />
 </BaseLayout>
-
-<style>
-  .page main {
-    padding-top: 73px; /* the fixed top bar */
-  }
-
-  .lost {
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .lost main {
-    flex: 1;
-    display: flex;
-    align-items: center;
-  }
-</style>

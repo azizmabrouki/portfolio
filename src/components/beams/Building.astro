@@ -1,0 +1,96 @@
+---
+/**
+ * The hero's building as flat SVG. With scripts it starts as a drawing only, and the 3D
+ * stage builds it. Without 3D the blocks appear by themselves.
+ */
+import { WIRE, faces, frame, project, wires, type Wire } from '@/lib/beams/building';
+
+const n = (v: number): string => String(+v.toFixed(2));
+const line = ({ a, b }: Wire): string => {
+  const [[x1, y1], [x2, y2]] = [project(a), project(b)];
+  return `M${n(x1)} ${n(-y1)}L${n(x2)} ${n(-y2)}`;
+};
+const stay = wires.filter(({ covered }) => covered === null).map(line).join('');
+const covered = wires.filter((wire) => wire.covered !== null).map(line).join('');
+---
+
+<svg class="building" viewBox={`${n(frame.x)} ${n(-frame.y)} ${n(frame.w)} ${n(frame.h)}`} aria-hidden="true" focusable="false">
+  <path class="wire plan" stroke-width={WIRE} d={covered} />
+  <g class="blocks">
+    {faces.filter(({ accent }) => !accent).map(({ points, side }) => <path class={side} d={`M${points.map(([x, y]) => `${n(x)} ${n(-y)}`).join('L')}z`} />)}
+  </g>
+  <path class="wire" stroke-width={WIRE} d={stay} />
+  <g class="blocks last">
+    {faces.filter(({ accent }) => accent).map(({ points, side }) => <path class={side} d={`M${points.map(([x, y]) => `${n(x)} ${n(-y)}`).join('L')}z`} />)}
+  </g>
+</svg>
+
+<style>
+  .building {
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+  }
+
+  .wire {
+    fill: none;
+    stroke: var(--beam);
+    stroke-linecap: square;
+  }
+
+  .plan {
+    display: none;
+  }
+
+  .blocks path {
+    stroke: #cfb0a2;
+    stroke-width: 0.022;
+    stroke-linejoin: round;
+  }
+
+  .blocks.last path {
+    stroke: none;
+  }
+
+  .top {
+    fill: #fff3e8;
+  }
+
+  .front {
+    fill: #f2dfd2;
+  }
+
+  .right {
+    fill: #b88a7e;
+  }
+
+  .last .top {
+    fill: #9bd3f6;
+  }
+
+  .last .front {
+    fill: var(--accent-beam);
+  }
+
+  .last .right {
+    fill: #4d84a7;
+  }
+
+  /* While the 3D is on its way: the plan. If it never comes, the building shows anyway. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js:not(.flat)) .plan {
+      display: block;
+    }
+
+    :global(html.js:not(.flat)) .blocks {
+      animation: built 0.6s 6s both;
+    }
+  }
+
+  @keyframes built {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

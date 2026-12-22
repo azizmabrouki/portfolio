@@ -1,0 +1,259 @@
+---
+/**
+ * "Would I split it?": the reasons from a note as switches. Turn one on and the module named
+ * in `moves` leaves the building through its own door. All of it is CSS (`:has`), so it works
+ * without JavaScript.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { rooms } from '@/config/rooms';
+
+interface Props {
+  tryout: NonNullable<CollectionEntry<'notes'>['data']['tryout']>;
+}
+const { title, lead, reasons, no, yes, modules, moves } = Astro.props.tryout;
+
+/** Two rows of three rooms. The module that leaves is on the ground floor (content.config.ts checks it). */
+const [COLUMN, ROW, LEFT, TOP] = [150, 140, 150, 190];
+const blocks = modules.map((name, i) => ({ name, x: LEFT + (i % 3) * COLUMN, y: TOP + Math.floor(i / 3) * ROW, leaves: name === moves }));
+const door = blocks.find((block) => block.leaves)?.x ?? LEFT;
+---
+
+<section class="ask" data-tone="light" data-solid style={`--room:${rooms.indigo.flat};--beam:${rooms.indigo.beam};--lit:${rooms.indigo.accent}`} aria-labelledby="ask-title">
+  <div class="words">
+    <h2 id="ask-title">{title}</h2>
+    <p id="ask-lead">{lead}</p>
+  </div>
+  <fieldset aria-labelledby="ask-title" aria-describedby="ask-lead">
+    {
+      reasons.map((reason) => (
+        <label>
+          <input type="checkbox" role="switch" autocomplete="off" />
+          <span>{reason}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <p class="verdict title" role="status"><span class="no">{no}</span><span class="yes">{yes}</span></p>
+  <svg class="building" viewBox="60 107 484 410" aria-hidden="true">
+    <rect class="shell" x="70" y="115" width="460" height="290"></rect>
+    <path class="walls" d="M225 115V405M375 115V405M70 260H530"></path>
+    <path class="doors" d="M225 176V204M375 176V204M225 316V344M375 316V344M136 260H164M286 260H314M436 260H464"></path>
+    <path class="way" d={`M${door} 405V445`}></path>
+    {
+      blocks.map(({ name, x, y, leaves }) => (
+        <g transform={`translate(${x} ${y})`}>
+          <g class:list={['block', { leaves }]}>
+            <path d="M62 -32l9 9v64h-124l-9 -9h124z" />
+            <rect x="-62" y="-32" width="124" height="64" />
+            <text y="6">{name}</text>
+          </g>
+        </g>
+      ))
+    }
+  </svg>
+</section>
+
+<style>
+  .ask {
+    display: grid;
+    grid-template: 'words building' 1fr 'switches building' auto 'verdict building' 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    align-content: center;
+    column-gap: clamp(32px, 5vw, 96px);
+    min-height: min(94svh, 960px);
+    padding: 96px var(--pad) 72px;
+    background: var(--room);
+    color: var(--on-room);
+  }
+
+  .words {
+    grid-area: words;
+    align-self: end;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(32px, 3.7vw, 66px);
+  }
+
+  .words p {
+    margin: 12px 0 22px;
+    font-size: 18px;
+    line-height: 1.45;
+  }
+
+  fieldset {
+    grid-area: switches;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  label {
+    display: grid;
+    grid-template-columns: 58px 1fr;
+    gap: 18px;
+    align-items: center;
+    min-height: 68px;
+    padding: 10px 0;
+    border-top: 2px solid rgb(251 247 239 / 0.35);
+    font-size: clamp(17px, 1.35vw, 21px);
+    line-height: 1.35;
+    cursor: pointer;
+  }
+
+  /* A beam in a slot: bone on the left is off, ink on coral is on. */
+  input {
+    appearance: none;
+    width: 58px;
+    height: 32px;
+    margin: 0;
+    background: linear-gradient(var(--beam), var(--beam)) 4px 50% / 24px 24px no-repeat;
+    box-shadow: inset 0 0 0 2.5px var(--on-room);
+    cursor: pointer;
+  }
+
+  input:checked {
+    background: linear-gradient(var(--text), var(--text)) 30px 50% / 24px 24px no-repeat var(--lit);
+  }
+
+  .verdict {
+    grid-area: verdict;
+    margin: 0;
+    padding-top: 22px;
+    border-top: 2px solid rgb(251 247 239 / 0.35);
+    min-height: calc(2.3em + 24px); /* two lines, so nothing moves when the answer changes */
+    font-size: clamp(25px, 2.4vw, 42px);
+    line-height: 1.15;
+  }
+
+  .yes,
+  .ask:has(:checked) .no {
+    display: none;
+  }
+
+  .ask:has(:checked) .yes {
+    display: inline;
+  }
+
+  .building {
+    grid-area: building;
+    align-self: center;
+    display: block;
+    width: 100%;
+    max-height: 74svh;
+    font-weight: 600;
+    font-size: 16px;
+  }
+
+  .shell {
+    fill: rgb(255 255 255 / 0.1);
+    stroke: var(--on-room);
+    stroke-width: 6;
+  }
+
+  .walls {
+    fill: none;
+    stroke: var(--on-room);
+    stroke-width: 6;
+  }
+
+  .doors,
+  .way {
+    fill: none;
+    stroke: var(--lit);
+    stroke-width: 12;
+  }
+
+  .way {
+    opacity: 0;
+  }
+
+  .block rect {
+    fill: var(--beam); /* ink on it: 15.2:1 */
+  }
+
+  .block path {
+    fill: #222152;
+  }
+
+  .block text {
+    fill: var(--text);
+    text-anchor: middle;
+  }
+
+  .ask:has(:checked) .way {
+    opacity: 1;
+  }
+
+  .ask:has(:checked) .leaves {
+    transform: translateY(140px);
+  }
+
+  .ask:has(:checked) .leaves rect {
+    fill: var(--lit); /* ink on it: 7.5:1 */
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    input {
+      transition:
+        background-position 220ms var(--ease-out),
+        background-color 220ms;
+    }
+
+    .block {
+      transition: transform 900ms cubic-bezier(0.5, 0, 0.15, 1);
+    }
+
+    .block rect {
+      transition: fill 400ms;
+    }
+
+    .way {
+      transition: opacity 300ms;
+    }
+
+    .ask:has(:checked) .way {
+      transition-delay: 500ms;
+    }
+  }
+
+  /* A phone on its side: the way out has to fit on the screen too. */
+  @media (max-height: 500px) {
+    .ask {
+      padding-top: 72px;
+    }
+
+    .building {
+      align-self: start;
+      max-height: 76svh;
+    }
+  }
+
+  /* Phones: the building and the answer sit above the switches, so both are in view when one is touched. */
+  @media (max-width: 819px) and (orientation: portrait) {
+    .ask {
+      grid-template: 'words' auto 'building' auto 'verdict' auto 'switches' auto / minmax(0, 1fr);
+      align-content: start;
+      min-height: 0;
+      padding-block: 52px 44px;
+    }
+
+    .words p {
+      margin-block: 10px 16px;
+      font-size: 17px;
+    }
+
+    .building {
+      max-height: 40svh;
+      font-size: 19px;
+    }
+
+    .verdict {
+      padding-top: 14px;
+      min-height: calc(2.3em + 20px);
+      border-top: 0;
+      font-size: 25px;
+    }
+  }
+</style>

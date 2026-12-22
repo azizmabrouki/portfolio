@@ -1,283 +1,73 @@
 ---
 /**
- * The 404: "This page isn't in the system." The five layers of the home page as stacked
- * plates, with an empty dashed slot where the missing page would be.
+ * The 404: 4 0 4 takes ten strokes too, and one of them has slipped.
  * Served with a real 404 status by Cloudflare (wrangler.jsonc: not_found_handling).
  */
 import PageLayout from '@/layouts/PageLayout.astro';
-import { layers } from '@/config/home';
+import Scene from '@/components/beams/Scene.astro';
 import { mailto } from '@/config/site';
-import { getNotes, getProjects } from '@/lib/content';
-
-const projects = (await getProjects()).filter((project) => !project.data.draft);
-const notes = await getNotes();
-const routes = [
-  ...projects.slice(0, 1).map((project) => ({ label: `${project.data.title} case study`, href: `/projects/${project.id}/` })),
-  ...notes.slice(0, 1).map((note) => ({ label: note.data.title, href: `/notes/${note.id}/` })),
-  { label: 'Report a broken link', href: mailto('Broken link on your site') },
-];
-
-// Labels top to bottom: the top layer, the missing slot, then the rest downwards.
-const [runs, scales, ships, users, stays] = layers;
-const labels = [
-  { ...stays, top: 70 },
-  { name: 'The page you asked for', text: 'Not on any layer', top: 146, miss: true },
-  { ...users, top: 222 },
-  { ...ships, top: 278 },
-  { ...scales, top: 334 },
-  { ...runs, top: 390 },
-];
+import { rooms } from '@/config/rooms';
 ---
 
-<PageLayout title="Page not found" description="This page isn't in the system." lost>
-  <div class="wrap lost">
-    <div class="txt">
-      <p class="kick"><span class="code tab">404</span><span>Page not found</span></p>
-      <h1 class="disp h1">This page isn't in the system.</h1>
-      <p class="lede">
-        Every layer is accounted for, except the one you asked for. The link may be old, or the page moved when the
-        site was rebuilt.
-      </p>
+<PageLayout title="Page not found" description="This page isn’t here." noCanonical themeColor={rooms.sky.flat}>
+  <Scene slot="hero" figure="lost" room="sky" id="top" labelledby="lost-title" hold="none" grab class="lost">
+    <div class="foot">
+      <div>
+        <h1 id="lost-title">This page isn’t here.</h1>
+        <p>
+          The link may be old, or the page moved when I rebuilt the site.{' '}
+          <a href={mailto('Broken link on your site')}>Tell me about the broken link</a>
+        </p>
+      </div>
       <div class="cta">
-        <a class="btn btn-gold" href="/">Back to the home page</a>
-        <a class="btn btn-ghost" href="/#work">See the work</a>
-      </div>
-      <nav class="routes" aria-labelledby="r-title">
-        <p id="r-title" class="lbl">Or go straight to</p>
-        <ul>
-          {routes.map((route) => <li><a href={route.href}>{route.label}</a></li>)}
-        </ul>
-      </nav>
-    </div>
-
-    <div
-      class="draw"
-      role="img"
-      aria-label="The five layers of the system drawn as stacked plates, with an empty dashed slot between what users touch and how it stays up, marked with a question mark: the missing page."
-    >
-      <div class="stack" aria-hidden="true">
-        <div class="pl" style="top: 310px"></div>
-        <div class="pl" style="top: 254px"></div>
-        <div class="pl" style="top: 198px"></div>
-        <div class="pl" style="top: 142px"></div>
-        <div class="pl miss" style="top: 66px"></div>
-        <div class="q" style="top: 144px">?</div>
-        <div class="pl" style="top: -10px"></div>
-      </div>
-      <div class="labs" aria-hidden="true">
-        {
-          labels.map((label) => (
-            <div class:list={['lab', { miss: label.miss }]} style={`top: ${label.top}px`}>
-              <i />
-              <span>
-                <b>{label.name}</b>
-                <span>{label.text}</span>
-              </span>
-            </div>
-          ))
-        }
+        <a class="btn btn-fill" href="/">Back to the home page</a>
+        <a class="btn btn-line" href="/#work">See the work</a>
       </div>
     </div>
-  </div>
+  </Scene>
 </PageLayout>
 
 <style>
-  .lost {
+  .lost :global(.v) {
+    justify-content: flex-end;
+    padding-bottom: clamp(26px, 4.6svh, 48px);
+  }
+
+  .foot {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
-    gap: 56px 64px;
-    align-items: center;
-    width: 100%;
-    padding-top: 72px;
-    padding-bottom: 96px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 20px 40px;
+    align-items: end;
   }
 
-  .txt {
-    display: flex;
-    flex-direction: column;
-    gap: 26px;
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(32px, 4vw, 72px);
   }
 
-  .kick {
+  p {
     margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    font-weight: 600;
-    font-size: 16px;
-    color: var(--text-muted);
+    max-width: 30em;
   }
 
-  .code {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 56px;
-    height: 30px;
-    padding: 0 10px;
-    background: var(--red);
-    color: var(--on-red);
-    font-weight: 800;
-    font-size: 14px;
-  }
-
-  .h1 {
-    font-size: clamp(48px, 6.6vw, 104px);
-    max-width: 9em;
-  }
-
-  .lede {
-    margin: 0;
-    max-width: 28em;
-    font-size: clamp(19px, 1.7vw, 23px);
-    line-height: 1.45;
-    color: var(--text-body);
+  a:not(.btn) {
+    color: inherit;
+    text-underline-offset: 4px;
   }
 
   .cta {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px 24px;
-    align-items: center;
-  }
-
-  .routes {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding-top: 22px;
-    box-shadow: inset 0 1px 0 var(--line);
-  }
-
-  .routes ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 28px;
-  }
-
-  .routes a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--target);
-    font-weight: 600;
-    font-size: 16px;
-    text-underline-offset: 4px;
-  }
-
-  .draw {
-    position: relative;
-    width: 100%;
-    max-width: 560px;
-    height: 520px;
-    justify-self: center;
-  }
-
-  .stack {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 300px;
-    height: 520px;
-  }
-
-  .pl {
-    position: absolute;
-    left: 50px;
-    width: 200px;
-    height: 200px;
-    transform: rotateX(62deg) rotateZ(-45deg);
-    background: var(--surface-plate);
-    box-shadow:
-      inset 0 0 0 1px var(--plate-edge),
-      0 18px 30px var(--plate-drop);
-  }
-
-  .pl.miss {
-    border: 2px dashed var(--red-text);
-    background: var(--surface-gold);
-    box-shadow: none;
-    animation: hover 3.6s ease-in-out infinite;
-  }
-
-  .q {
-    position: absolute;
-    left: 0;
-    width: 300px;
-    text-align: center;
-    font-weight: 800;
-    font-size: 44px;
-    line-height: 1;
-    color: var(--red-text);
-  }
-
-  @keyframes hover {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-    50% {
-      translate: 0 -6px;
-    }
-  }
-
-  .labs {
-    position: absolute;
-    left: 300px;
-    top: 0;
-    right: 0;
-    height: 520px;
-  }
-
-  .lab {
-    position: absolute;
-    left: 0;
-    right: 0;
-    display: flex;
-    align-items: center;
     gap: 12px;
-    font-size: 15px;
-    line-height: 1.3;
-    white-space: nowrap;
   }
 
-  .lab i {
-    flex: none;
-    width: 36px;
-    height: 0;
-    border-top: 1px solid var(--text-faint);
-  }
-
-  .lab b {
-    display: block;
-    font-weight: 700;
-    color: var(--text);
-  }
-
-  .lab span span {
-    color: var(--text-muted);
-  }
-
-  .lab.miss i {
-    border-top: 2px dashed var(--red-text);
-  }
-
-  .lab.miss b {
-    color: var(--red-text);
-  }
-
-  /* Phones: the drawing is decoration and its labels don't fit; the words carry the page. */
-  @media (max-width: 620px) {
-    .draw {
-      display: none;
+  @media (max-width: 819px) {
+    .lost :global(.v) {
+      padding-bottom: 84px;
     }
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .pl.miss {
-      animation: none;
+    .foot {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

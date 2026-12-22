@@ -1,18 +1,21 @@
 ---
 /**
- * The v5 home page.
- * Top bar, hero, then 01 Work, 02 How I work, 03 Experience, 04 Notes and 05 Contact,
- * which is also the page footer.
+ * The home page: a building that is half drawing, half blocks. Ten of its blocks become the
+ * beams that rebuild into the product, a crane, the Experience table, six steps that become
+ * three and, at the end, "talk". The words live in config/home.ts.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import SwissBar from '@/components/swiss/SwissBar.astro';
-import SwissHero from '@/components/swiss/SwissHero.astro';
-import WorkSection from '@/components/swiss/WorkSection.astro';
-import ApproachSection from '@/components/swiss/ApproachSection.astro';
-import ExperienceSection from '@/components/swiss/ExperienceSection.astro';
-import NotesSection from '@/components/swiss/NotesSection.astro';
-import ContactSection from '@/components/swiss/ContactSection.astro';
+import SiteBar from '@/components/beams/SiteBar.astro';
+import Scene from '@/components/beams/Scene.astro';
+import ContactScene from '@/components/beams/ContactScene.astro';
+import { about, build, experience, hero, orbit, studiolab } from '@/config/home';
+import { roles, studies } from '@/config/experience';
 import { site } from '@/config/site';
+import { getNotes, readingMinutes, shortDate } from '@/lib/content';
+import { plain } from '@/lib/rich';
+
+const newestFirst = [...roles].reverse();
+const notes = await getNotes();
 
 // Structured data: tells search engines who the site is about.
 const person = {
@@ -31,13 +34,620 @@ const person = {
 
 <BaseLayout>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
-  <SwissBar />
+  <SiteBar />
   <main id="main">
-    <SwissHero />
-    <WorkSection />
-    <ApproachSection />
-    <ExperienceSection />
-    <NotesSection />
+    <Scene figure="plan" room="brick" id="top" hold="short" grab class="hero">
+      <div class="foot">
+        <div>
+          <h1>
+            {hero.title.map((sentence) => (
+              <span>
+                {/* A word with a hyphen stays on one line. */}
+                {sentence.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span class="whole">{part}</span> : part))}{' '}
+              </span>
+            ))}
+          </h1>
+          <p>{hero.text}</p>
+          <p class="stack">{hero.stack}</p>
+        </div>
+        <div class="cta">
+          <a class="btn btn-fill" href="#work">{hero.work}</a>
+          {site.links.cv && <a class="btn btn-line" href={site.links.cv}>{hero.cv}</a>}
+          <a class="btn btn-line to-contact" href="#contact">{hero.contact}</a>
+        </div>
+      </div>
+    </Scene>
+
+    <Scene figure="win" room="indigo" id="work" labelledby="work-title">
+      <div class="words step">
+        <p class="when up">{studiolab.when}</p>
+        <h2 id="work-title">{studiolab.title}</h2>
+        <p class="up">{studiolab.text}</p>
+        <dl class="numbers up">
+          {
+            studiolab.numbers.map((number) => (
+              <div>
+                <dt>{number.label}</dt>
+                <dd class="title" data-count={number.value}>{number.value.toLocaleString('en')}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="stack up"><span class="sr-only">Built with </span>{studiolab.stack}</p>
+        <div class="links up">
+          <a class="btn btn-fill" href={studiolab.link.href}>{studiolab.link.label}</a>
+          <a class="btn btn-line" href={studiolab.live.href}>{studiolab.live.label}</a>
+        </div>
+      </div>
+    </Scene>
+
+    <Scene figure="tick" room="indigo" labelledby="payment-title">
+      <div class="words step long right">
+        <p class="when up">{studiolab.payment.when}</p>
+        <h2 id="payment-title">{studiolab.payment.title}</h2>
+        {studiolab.payment.text.map((text) => <p class="up">{text}</p>)}
+      </div>
+    </Scene>
+
+    <Scene figure="rack" room="indigo" labelledby="delivery-title" hold="short">
+      <div class="words step low">
+        <p class="when up">{studiolab.delivery.when}</p>
+        <h2 id="delivery-title">{studiolab.delivery.title}</h2>
+        <p class="up">{studiolab.delivery.text}</p>
+      </div>
+    </Scene>
+
+    <Scene figure="crane" room="pink" id="build" labelledby="build-title">
+      <div class="words step long right">
+        <p class="when up">{build.when}</p>
+        <h2 id="build-title">{build.title}</h2>
+        {build.text.map((text) => <p class="up">{text}</p>)}
+      </div>
+    </Scene>
+
+    <Scene figure="rules" room="paper" id="experience" labelledby="experience-title" hold="short" away class="table">
+      <h2 id="experience-title">{experience.title}</h2>
+      <ol>
+        {
+          newestFirst.map((role) => (
+            <li>
+              <p class="period">{role.period}<span>{role.kind}</span></p>
+              <h3>{role.company}</h3>
+              <p>{role.short}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </Scene>
+
+    <div class="more" data-tone="paper">
+      <section aria-labelledby="studies-title">
+        <h2 id="studies-title">{experience.studies}</h2>
+        <ul class="studies">
+          {
+            studies.map((study) => (
+              <li>
+                <span class="period">{study.when}</span>
+                <h3>{study.title}</h3>
+                <p>{study.href ? <a href={study.href}>{study.detail}</a> : study.detail}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section id="notes" aria-labelledby="notes-title">
+        <h2 id="notes-title">{experience.notes}</h2>
+        <ul class="notes">
+          {
+            notes.map((note) => (
+              <li>
+                <h3>
+                  <a href={`/notes/${note.id}/`}>{note.data.title}</a>
+                </h3>
+                <p>
+                  {plain(note.data.summary)} {shortDate(note.data.date)}, {readingMinutes(note.body)} min read.
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+
+    <Scene figure="steps" room="brick" id="about" labelledby="about-title">
+      <div class="words step long">
+        <p class="when up">{about.when}</p>
+        <h2 id="about-title">{about.title}</h2>
+        {about.text.map((text) => <p class="up">{text}</p>)}
+      </div>
+    </Scene>
+
+    <Scene figure="ring" room="sky" id="orbit" labelledby="orbit-title">
+      <div class="words step inside">
+        <p class="when up">{orbit.when}</p>
+        <h2 id="orbit-title">{orbit.title}</h2>
+        <p class="up">{orbit.text}</p>
+        <p class="stack up"><span class="sr-only">Built with </span>{orbit.stack}</p>
+        <a class="btn btn-fill up" href={orbit.link.href}>{orbit.link.label}</a>
+      </div>
+    </Scene>
   </main>
-  <ContactSection />
+  <ContactScene />
 </BaseLayout>
+
+<style>
+  .hero :global(.v) {
+    justify-content: flex-end;
+    padding-bottom: clamp(26px, 4.6svh, 48px);
+  }
+
+  /* Tall or narrow screens: the building above the words, in the room they leave. */
+  @media (min-width: 820px) {
+    .hero :global(.drawn) {
+      position: relative;
+      inset: auto;
+      flex: 1 1 0;
+      min-height: 160px;
+      margin-bottom: 40px;
+    }
+  }
+
+  .foot {
+    display: grid;
+    gap: 26px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(34px, 4.6vw, 52px);
+  }
+
+  /* Each sentence starts its own line. */
+  h1 > span {
+    display: block;
+    text-wrap: balance;
+  }
+
+  .whole {
+    white-space: nowrap;
+  }
+
+  /* Wide screens: words on the left, the building on the right, and a gap neither can enter. */
+  @media (min-width: 1000px) and (min-aspect-ratio: 11/10) {
+    .hero {
+      --words: clamp(400px, 37vw, 860px);
+    }
+
+    .hero :global(.drawn) {
+      position: absolute;
+      inset: 84px var(--pad) clamp(28px, 6svh, 70px) calc(var(--pad) + var(--words) + 2.5vw);
+      min-height: 0;
+      margin: 0;
+    }
+
+    .foot {
+      width: var(--words);
+    }
+
+    h1 {
+      font-size: clamp(28px, min(3.3vw, 6.7svh), 76px);
+    }
+  }
+
+  .foot p {
+    max-width: 44em;
+    margin: 14px 0 0;
+    font-size: clamp(18px, 1.15vw, 21px);
+    text-wrap: pretty;
+  }
+
+  .foot .stack {
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  .cta,
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .words {
+    max-width: min(46vw, 880px);
+  }
+
+  /* Every section has its own shape: the words change sides, drop low or stand inside the loop. */
+  @media (min-width: 820px) {
+    .right {
+      width: 41vw;
+      margin-left: auto;
+    }
+
+    .low {
+      margin-top: auto;
+      margin-bottom: 5svh;
+    }
+
+    .inside {
+      display: grid;
+      justify-items: center;
+      width: min(56svh, 56vw);
+      margin-inline: auto;
+      text-align: center;
+    }
+  }
+
+  .words h2,
+  .table h2 {
+    margin: 0 0 0.4em -0.02em;
+    font-size: clamp(38px, min(4.4vw, 8svh), 92px);
+  }
+
+  .words.step h2 {
+    font-size: clamp(34px, min(3.6vw, 6.9svh), 78px);
+  }
+
+  @media (min-width: 820px) {
+    .words.inside h2 {
+      font-size: clamp(24px, min(5.4svh, 5.4vw), 60px);
+    }
+
+    .words.inside p:not(.when) {
+      font-size: clamp(16px, 2.3svh, 21px);
+      line-height: 1.45;
+    }
+
+    .words.inside > .btn {
+      min-height: 48px;
+      margin-top: 16px;
+    }
+
+    .words.inside .stack {
+      margin-top: 10px;
+    }
+  }
+
+  .words p {
+    max-width: 33em;
+    margin: 0;
+    font-size: clamp(18px, 1.32vw, 21px);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .words.long p {
+    max-width: 36em;
+    font-size: clamp(17px, min(1.25vw, 2.3svh), 20px);
+  }
+
+  .words p + p:not(.stack) {
+    margin-top: 0.8em;
+  }
+
+  .words p.when {
+    margin-bottom: 14px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .words .stack {
+    margin-top: 20px;
+    font-weight: 600;
+  }
+
+  .words > .btn,
+  .links {
+    margin-top: 32px;
+  }
+
+  .numbers {
+    display: flex;
+    gap: clamp(26px, 3.6vw, 64px);
+    margin: 30px 0 0;
+  }
+
+  .numbers div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .numbers dd {
+    margin: 0;
+    font-size: clamp(38px, 3.6vw, 64px);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .numbers dt {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+
+  /* Short laptops: everything closer, so a section still fits its screen. */
+  @media (min-width: 820px) and (max-height: 760px) {
+    .words p {
+      font-size: clamp(17px, 1.25vw, 19px);
+    }
+
+    .words p.when {
+      margin-bottom: 12px;
+    }
+
+    .numbers {
+      margin-top: 18px;
+    }
+
+    .numbers dd {
+      font-size: 38px;
+    }
+
+    .words .stack {
+      margin-top: 12px;
+    }
+
+    .words > .btn,
+    .links {
+      margin-top: 18px;
+    }
+  }
+
+  /* ---- Experience: the lines of the table are the beams ---- */
+
+  .table h2 {
+    margin-bottom: clamp(20px, 4svh, 52px);
+  }
+
+  .table ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .table li {
+    display: grid;
+    grid-template-columns: minmax(0, 2.4fr) minmax(0, 3.4fr) minmax(0, 6fr);
+    gap: 4px 28px;
+    align-items: center;
+    min-height: clamp(80px, 13svh, 132px);
+    padding-block: 12px;
+    border-top: 3px solid var(--text);
+    transition: padding 600ms var(--ease-out);
+  }
+
+  .table li:last-child {
+    border-bottom: 3px solid var(--text);
+  }
+
+  :global(html.gl) .table li {
+    border-color: transparent;
+  }
+
+  .period {
+    font-weight: 600;
+  }
+
+  .period span {
+    display: block;
+    font-weight: 400;
+  }
+
+  h3,
+  .more p {
+    margin: 0;
+  }
+
+  .table h3 {
+    font-size: clamp(26px, 2.3vw, 42px);
+  }
+
+  .table p {
+    margin: 0;
+  }
+
+  @media (hover: hover) {
+    .table li:hover {
+      padding-left: 22px;
+    }
+  }
+
+  /* ---- Under the table: plain paper ---- */
+
+  .more {
+    position: relative;
+    display: grid;
+    gap: clamp(72px, 9vw, 140px);
+    padding: clamp(40px, 5vw, 80px) var(--pad) clamp(100px, 12vw, 180px);
+    background: var(--room-paper);
+  }
+
+  .more section {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 24px 48px;
+    align-items: start;
+  }
+
+  .more h2 {
+    margin: 0;
+    font-size: clamp(30px, 2.7vw, 46px);
+  }
+
+  .more ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .more h3 {
+    font-size: clamp(21px, 1.6vw, 26px);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .notes p {
+    margin-top: 10px;
+    max-width: 34em;
+  }
+
+  .notes a {
+    display: inline-block;
+    padding-block: 8px;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+
+  .studies li {
+    display: grid;
+    grid-template-columns: 5em minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 4px 28px;
+    align-items: baseline;
+    padding: 14px 0;
+  }
+
+  .studies a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+  }
+
+
+  @media (max-width: 819px) {
+    /* One screen, buttons included: the building takes what the words leave. */
+    .hero {
+      --figure: 1 0 140px;
+      --room-height: 100svh;
+      --room-end: 84px;
+    }
+
+    .hero :global(.v) {
+      padding-bottom: 84px;
+    }
+
+    .foot {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .foot p {
+      margin-top: 8px;
+      font-size: 17px;
+      line-height: 1.42;
+    }
+
+    h1 {
+      font-size: clamp(25px, min(7vw, 8svh), 46px);
+    }
+
+    .cta,
+    .links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .cta .btn,
+    .links .btn {
+      justify-content: center;
+      min-height: 50px;
+      padding: 0 8px;
+      font-size: 16px;
+    }
+
+    /* The dock always shows it. */
+    .to-contact {
+      display: none;
+    }
+
+    .words {
+      max-width: none;
+    }
+
+    .words h2,
+    .words.step h2 {
+      font-size: clamp(29px, min(9.4vw, 9svh), 56px);
+    }
+
+    .words p,
+    .words.long p:not(.when) {
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .words p.when {
+      font-size: 16px;
+    }
+
+    .words .when {
+      margin-bottom: 10px;
+    }
+
+    .words .stack {
+      margin-top: 12px;
+      font-size: 16px;
+    }
+
+    .words > .btn,
+    .links {
+      margin-top: 18px;
+    }
+
+    .numbers {
+      margin-top: 16px;
+    }
+
+    .numbers dt {
+      font-size: 15px;
+      margin-top: 2px;
+    }
+
+    .table :global(.v) {
+      justify-content: center;
+      padding-top: 82px;
+    }
+
+    .table li {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+      min-height: 108px;
+    }
+
+    .table h3 {
+      font-size: 27px;
+    }
+
+    .table p,
+    .table .period {
+      font-size: 16px;
+      line-height: 1.35;
+    }
+
+    .more section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .studies li {
+      grid-template-columns: 4em minmax(0, 1fr);
+    }
+
+    .studies p {
+      grid-column: 2;
+    }
+  }
+
+  @media (max-width: 379px) {
+    .cta .btn,
+    .links .btn {
+      padding: 0 4px;
+      font-size: 15px;
+    }
+  }
+
+  @media (max-width: 339px) {
+    .links {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -34,9 +34,9 @@ export interface SiteConfig {
 export const site: SiteConfig = {
   name: 'Mohamed Aziz Mabrouki',
   shortName: 'Aziz Mabrouki',
-  role: 'Full-stack engineer',
+  role: 'Software engineer',
   description:
-    'Mohamed Aziz Mabrouki, full-stack engineer in Tunis. I build web products end to end: the interface, the API, the data and the deployment, with Laravel, Spring Boot, Angular, Docker and GitLab CI.',
+    'Aziz Mabrouki, software engineer in Tunis. My final-year project is live with paying customers. Looking for a junior role in Tunis, remote or abroad. Laravel, Spring Boot, Angular, SQL, Docker.',
   locale: 'en',
   city: 'Tunis',
   repo: 'https://github.com/azizmabrouki/portfolio',
@@ -45,7 +45,7 @@ export const site: SiteConfig = {
     github: 'https://github.com/azizmabrouki',
     linkedin: 'https://www.linkedin.com/in/mohamed-aziz-mabrouki/',
     email: 'mouhamed.aziz.mabrouki@outlook.com',
-    cv: '', // set to /cv.pdf once public/cv.pdf exists
+    cv: '/cv.pdf',
   },
   emailSubject: "Let's talk",
 
@@ -57,5 +57,5 @@ export function mailto(subject: string = site.emailSubject): string {
   return `mailto:${site.links.email}?subject=${encodeURIComponent(subject).replace(/'/g, '%27')}`;
 }
 
-/** "© 2026 Mohamed Aziz Mabrouki · Full-stack engineer · Tunis". */
+/** "© 2026 Mohamed Aziz Mabrouki · Software engineer · Tunis". */
 export const footerLine = `© ${new Date().getFullYear()} ${site.name} · ${site.role} · ${site.city}`;

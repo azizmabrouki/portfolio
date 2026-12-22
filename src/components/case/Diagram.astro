@@ -19,7 +19,7 @@ import {
 } from '@/lib/diagram';
 
 interface Props {
-  diagram: CollectionEntry<'projects'>['data']['diagram'];
+  diagram: NonNullable<CollectionEntry<'projects'>['data']['diagram']>;
   /** Numbered markers: decision number → box id. */
   callouts: { label: string; target: string }[];
 }
@@ -101,19 +101,21 @@ const px = (n: number) => `${Math.round(n)}px`;
               </marker>
             ))}
           </defs>
-          {drawing.layout.edges.map((edge) => (
+          {drawing.layout.edges.map((edge, index) => (
             <path
               class:list={['edge', { dashed: edge.dashed, back: returns(edge.from, edge.to, edge.dashed) }]}
               d={toPath(edge.points)}
+              pathLength={edge.dashed ? undefined : 1}
+              style={'--order:' + index}
               marker-end={`url(#head-${drawing.key}${returns(edge.from, edge.to, edge.dashed) ? '-back' : ''})`}
             />
           ))}
         </svg>
-        {drawing.layout.nodes.map((node) => (
+        {drawing.layout.nodes.map((node, index) => (
           <div
             class:list={['node', node.kind, { accent: node.accent }]}
             data-node={node.id}
-            style={`left: ${px(node.x)}; top: ${px(node.y)}; width: ${px(node.w)}; height: ${px(node.h)}`}
+            style={`left: ${px(node.x)}; top: ${px(node.y)}; width: ${px(node.w)}; height: ${px(node.h)}; --order: ${index}`}
           >
             <span>
               <b>{node.label}</b>
@@ -146,13 +148,49 @@ const px = (n: number) => `${Math.round(n)}px`;
         role="region"
         aria-label="Architecture diagram; scrolls sideways on narrow screens"
       >
-        {frame}
+        <div class="diagram-fit">{frame}</div>
       </div>
     ) : (
       <div class="dbox narrow">{frame}</div>
     );
   })
 }
+
+<script>
+  // Fit the wide drawing to its container. Without scripting it remains scrollable.
+  for (const box of document.querySelectorAll<HTMLElement>('.dbox.wide')) {
+    const host = box.querySelector<HTMLElement>('.dhost');
+    if (!host || !('ResizeObserver' in window)) continue;
+    const fit = () => {
+      const available = box.clientWidth;
+      if (!available) return;
+      const width = host.offsetWidth;
+      const height = host.offsetHeight;
+      if (!width || !height) return;
+      const scale = Math.min(1, available / width);
+      box.style.setProperty('--fit-scale', String(scale));
+      box.style.setProperty('--fit-height', height * scale + 'px');
+      box.style.setProperty('--fit-left', Math.max(0, (available - width * scale) / 2) + 'px');
+      box.classList.add('fitted');
+      box.removeAttribute('tabindex');
+      box.setAttribute('aria-label', 'Architecture diagram');
+    };
+    const resize = new ResizeObserver(fit);
+    resize.observe(box);
+    fit();
+  }
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.setAttribute('data-drawn', '');
+          observer.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.dbox').forEach((box) => observer.observe(box));
+  }
+</script>
 
 <p class="legend">
   <span><i class="k-module"></i>Module in the platform</span>
@@ -173,6 +211,17 @@ const px = (n: number) => `${Math.round(n)}px`;
     overscroll-behavior-x: contain;
   }
 
+  .wide.fitted { overflow: hidden; }
+  .fitted .diagram-fit { position: relative; height: var(--fit-height); }
+  .fitted .dhost {
+    position: absolute;
+    top: 0;
+    left: var(--fit-left);
+    margin: 0;
+    transform: scale(var(--fit-scale));
+    transform-origin: top left;
+  }
+
   .narrow {
     display: none;
     justify-content: center;
@@ -180,7 +229,7 @@ const px = (n: number) => `${Math.round(n)}px`;
     margin-inline: calc(var(--gutter) * -1);
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 960px) {
     .wide.has-narrow {
       display: none;
     }
@@ -203,8 +252,8 @@ const px = (n: number) => `${Math.round(n)}px`;
 
   .group {
     position: absolute;
-    background: var(--blue-wash);
-    border: 1px solid var(--blue-line);
+    background: var(--group-wash);
+    border: 1px solid var(--group-line);
     border-radius: 10px;
   }
 
@@ -213,7 +262,7 @@ const px = (n: number) => `${Math.round(n)}px`;
     font-size: 13px;
     line-height: 16px;
     font-weight: 600;
-    color: var(--blue-label);
+    color: var(--group-label);
   }
 
   .edges {
@@ -236,15 +285,34 @@ const px = (n: number) => `${Math.round(n)}px`;
   }
 
   .edge.back {
-    stroke: var(--red-text);
+    stroke: var(--accent-text);
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-drawn] .edge:not(.dashed) {
+      stroke-dasharray: 1;
+      animation: draw-edge 750ms var(--ease-out) both;
+      animation-delay: calc(var(--order) * 90ms);
+    }
+    [data-drawn] .edge.dashed {
+      animation: appear 550ms ease-out both;
+      animation-delay: calc(var(--order) * 90ms);
+    }
+    [data-drawn] .node:not([data-on]) {
+      animation: node-in 450ms var(--ease-out) both;
+      animation-delay: calc(var(--order) * 65ms);
+    }
+  }
+  @keyframes draw-edge { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes node-in { from { opacity: .65; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 
   .head {
     fill: var(--text-faint);
   }
 
   .head.back {
-    fill: var(--red-text);
+    fill: var(--accent-text);
   }
 
   .node {
@@ -273,7 +341,7 @@ const px = (n: number) => `${Math.round(n)}px`;
   }
 
   .node.service {
-    background: var(--surface-blue);
+    background: var(--surface-service);
     border-color: var(--text);
   }
 
@@ -287,27 +355,27 @@ const px = (n: number) => `${Math.round(n)}px`;
   }
 
   .node.accent {
-    background: var(--surface-gold);
-    border-color: var(--red-text);
+    background: var(--surface-accent);
+    border-color: var(--accent-text);
   }
 
   .node[data-on] {
     box-shadow:
-      0 0 0 3px var(--red-text),
-      0 0 48px var(--gold-glow);
+      0 0 0 3px var(--accent-text),
+      0 0 48px var(--accent-glow);
     animation: ping 1200ms ease-out 2;
   }
 
   @keyframes ping {
     0% {
       box-shadow:
-        0 0 0 3px var(--red-text),
-        0 0 0 0 rgb(255 181 71 / 0.6);
+        0 0 0 3px var(--accent-text),
+        0 0 0 0 rgb(58 53 196 / 0.6);
     }
     100% {
       box-shadow:
-        0 0 0 3px var(--red-text),
-        0 0 0 18px rgb(255 181 71 / 0);
+        0 0 0 3px var(--accent-text),
+        0 0 0 18px rgb(58 53 196 / 0);
     }
   }
 
@@ -339,7 +407,7 @@ const px = (n: number) => `${Math.round(n)}px`;
   }
 
   .elabel.back {
-    color: var(--red-text);
+    color: var(--accent-text);
   }
 
   .callout {
@@ -347,11 +415,11 @@ const px = (n: number) => `${Math.round(n)}px`;
     width: 24px;
     height: 24px;
     border-radius: 12px;
-    background: var(--red);
-    color: var(--on-red);
+    background: var(--accent);
+    color: var(--on-accent);
     font-size: 13px;
     line-height: 24px;
-    font-weight: 800;
+    font-weight: 700;
     text-align: center;
   }
 
@@ -392,12 +460,12 @@ const px = (n: number) => `${Math.round(n)}px`;
   }
 
   .k-accent {
-    border: 1px solid var(--red-text);
+    border: 1px solid var(--accent-text);
   }
 
   .legend .k-back {
     height: 0;
-    border-top: 2px dashed var(--red-text);
+    border-top: 2px dashed var(--accent-text);
     border-radius: 0;
   }
 
