@@ -32,7 +32,7 @@ The site has two jobs: show the work, and be a working example of how I ship it.
 
 **The page is complete before any script runs.** Every section is HTML with its own colour and a flat drawing of its figure. The 3D stage loads after the page has been shown, and takes over in place once its first frame is ready. Without JavaScript, without WebGL, or where WebGL would run on the processor, the flat version simply stays.
 
-**A renderer of its own instead of three.js.** The scene is ten boxes, a wall and a light, plus the rest of the building in the hero. Shadows are worked out exactly from the beams rather than from a shadow map, so they are sharp near a beam and soft far from it. It costs a few kilobytes and lowers its own resolution on slow graphics chips.
+**A renderer of its own instead of three.js.** The scene is ten boxes, a wall and a light, plus the rest of the building in the hero. Shadows are worked out exactly from the beams rather than from a shadow map, so they are sharp near a beam and soft far from it. It costs a few kilobytes and times its own frames, so slow graphics chips get fewer pixels rather than fewer frames.
 
 **Terrazzo, with a real polish.** The beams are cut from stone with chips in the site's own colours. The pattern is a 3D one, so a chip carries on around the corner of a block. The shine is traced: every pixel sends one ray to see whether it meets another beam, the painted wall with its shadows, or the lamps behind the viewer. Thin bars stay plain, because chips that small only look like noise.
 
@@ -54,7 +54,7 @@ The site has two jobs: show the work, and be a working example of how I ship it.
 
 **Quality gates in CI, not in good intentions.** Every pull request and every push to `main` must type-check, build, have no broken links, and score 95+ on all four Lighthouse categories. A regression fails the build.
 
-**One Markdown file per case study, diagram included.** A case study's context and problem are Markdown; its architecture diagram, key decisions, numbers and stack are typed frontmatter. The diagram is described on a coarse grid (boxes, groups, edges) and `src/lib/diagram.ts` lays it out and routes the arrows, so adding a project never means hand-drawing SVG. A project can also be told as one order travelling through a map of the system: `map` and `journey` in its frontmatter hold the blocks and the stops, and the build fails if a stop names a block, decision or screenshot that isn't there. The same data renders a plain-text version of every drawing, for screen readers and small screens.
+**One Markdown file per case study, diagram included.** A case study's context and problem are Markdown; its architecture diagram, key decisions, numbers and stack are typed frontmatter. The diagram is described on a coarse grid (boxes, groups, edges) and `src/lib/diagram.ts` lays it out and routes the arrows, so adding a project never means hand-drawing SVG. A project can also be told as one order travelling through a map of the system: `map` and `journey` in its frontmatter hold the blocks and the stops; phones show the whole map once, then a small one in the corner. The build fails if a stop names a block, decision or screenshot that isn't there. The same data renders a plain-text version of every drawing, for screen readers and small screens.
 
 **Only what can be shown.** StudioLabCloud's screens may be shown; its code and client data stay out.
 

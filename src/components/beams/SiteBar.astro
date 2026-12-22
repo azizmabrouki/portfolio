@@ -201,7 +201,7 @@ const items = nav.map((item) => ({ ...item, href: item.href === '#contact' ? ite
     .dock {
       bottom: 0;
       display: flex;
-      padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+      padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
       font-weight: 600;
       font-size: 12.5px;
       line-height: 1;

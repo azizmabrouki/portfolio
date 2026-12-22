@@ -519,11 +519,11 @@ const person = {
     .hero {
       --figure: 1 0 140px;
       --room-height: 100svh;
-      --room-end: 84px;
+      --room-end: 22px;
     }
 
     .hero :global(.v) {
-      padding-bottom: 84px;
+      padding-bottom: calc(var(--dock) + 22px);
     }
 
     .foot {

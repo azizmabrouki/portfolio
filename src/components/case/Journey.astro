@@ -1,6 +1,7 @@
 ---
 /**
- * A case study told as one order. The map of the system stays in view while the text goes by;
+ * A case study told as one order. The map of the system stays in view while the text goes by,
+ * beside it or, on phones, small in the top corner;
  * the order moves to the block being talked about, and each decision comes up where it
  * happened. Everything is in the page without scripts: they only move the order.
  */
@@ -49,12 +50,21 @@ const whole = stops.find((stop) => stop.lit.includes('frame'));
       <div class="board">
         <div class="card">
           <SystemMap map={data.map} />
-          <p class="here title" data-here aria-hidden="true" />
         </div>
       </div>
     )
   }
-  <div>
+  {
+    data.map && (
+      <div class="mini" data-mini aria-hidden="true">
+        <p data-here />
+        <div>
+          <SystemMap map={data.map} />
+        </div>
+      </div>
+    )
+  }
+  <div data-stops>
     {
       stops.map(({ place, title, text, lit, choice, shot, further }) => (
         <section id={place === whole?.place ? 'diagram' : undefined} class="stop" data-stop={place} data-lit={lit.join(' ')}>
@@ -142,42 +152,40 @@ const whole = stops.find((stop) => stop.lit.includes('frame'));
 </div>
 
 <script>
-  const map = document.querySelector<SVGElement>('.map');
-  const order = map?.querySelector<SVGGElement>('.order');
+  const maps = [...document.querySelectorAll<SVGElement>('.map')];
+  const mini = document.querySelector<HTMLElement>('[data-mini]');
   const here = document.querySelector<HTMLElement>('[data-here]');
   const stops = [...document.querySelectorAll<HTMLElement>('[data-stop]')];
-  const blocks = [...(map?.querySelectorAll<SVGGElement>('[data-block]') ?? [])];
-  const narrow = matchMedia('(max-width: 1099px)');
 
   const show = ({ dataset: { stop = '', lit = '' } }: HTMLElement): void => {
-    if (!map || !order) return;
     const ids = lit.split(' ').filter(Boolean);
-    blocks.forEach((block) => {
-      const inside = block.dataset.inside !== undefined && ids.includes('frame');
-      block.classList.toggle('lit', inside || ids.includes(block.dataset.block ?? ''));
+    maps.forEach((map) => {
+      const blocks = [...map.querySelectorAll<SVGGElement>('[data-block]')];
+      blocks.forEach((block) => {
+        const inside = block.dataset.inside !== undefined && ids.includes('frame');
+        block.classList.toggle('lit', inside || ids.includes(block.dataset.block ?? ''));
+      });
+      map.toggleAttribute('data-still', !ids.length);
+      // The order stands on the top right corner of the first block, or of the whole application.
+      const first = ids[0] ?? blocks[0]?.dataset.block;
+      const box = map.querySelector<SVGRectElement>(first === 'frame' ? '.frame rect' : `[data-block="${first}"] rect`);
+      const order = map.querySelector<SVGGElement>('.order');
+      if (box && order) order.style.transform = `translate(${box.x.baseVal.value + box.width.baseVal.value}px, ${box.y.baseVal.value}px)`;
     });
-    map.toggleAttribute('data-still', !ids.length);
-    // The order stands on the top right corner of the first block, or of the whole application.
-    const first = ids[0] ?? blocks[0]?.dataset.block;
-    const box = map.querySelector<SVGRectElement>(first === 'frame' ? '.frame rect' : `[data-block="${first}"] rect`);
-    if (box) order.style.transform = `translate(${box.x.baseVal.value + box.width.baseVal.value}px, ${box.y.baseVal.value}px)`;
     if (here) here.textContent = stop;
   };
 
   // The stop that crosses a line a little below the middle of the screen is the one being read.
-  let watching: IntersectionObserver | undefined;
-  const watch = (): void => {
-    watching?.disconnect();
-    const line = narrow.matches ? 66 : 55;
-    watching = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => entry.isIntersecting && show(entry.target as HTMLElement)),
-      { rootMargin: `-${line}% 0px -${100 - line}% 0px` },
-    );
-    stops.forEach((stop) => watching?.observe(stop));
-  };
-  narrow.addEventListener('change', watch);
+  const reading = new IntersectionObserver((entries) => entries.forEach((entry) => entry.isIntersecting && show(entry.target as HTMLElement)), { rootMargin: '-55% 0px -45% 0px' });
+  stops.forEach((stop) => reading.observe(stop));
   if (stops[0]) show(stops[0]);
-  watch();
+
+  // Phones: the small map stands on the menu's row, above everything, while the stops pass under it.
+  const all = document.querySelector('[data-stops]');
+  if (mini && all) {
+    document.body.append(mini);
+    new IntersectionObserver(([entry]) => mini.toggleAttribute('data-on', entry?.isIntersecting ?? false), { rootMargin: '-40px 0px -90% 0px' }).observe(all);
+  }
 </script>
 
 <style>
@@ -223,11 +231,6 @@ const whole = stops.find((stop) => stop.lit.includes('frame'));
     padding: 24px;
     background: #383785; /* the indigo room, config/rooms.ts */
     color: var(--on-room);
-  }
-
-  .here {
-    display: none;
-    margin: 0;
   }
 
   .stop {
@@ -366,8 +369,8 @@ const whole = stops.find((stop) => stop.lit.includes('frame'));
     line-height: 1;
   }
 
-  /* Phones and tablets: the map is a band at the top and says in words where the order is. */
-  @media (max-width: 1099px) {
+  /* Phones: the whole map once, then a small one in the corner of the menu's row. */
+  @media (max-width: 819px) {
     .journey,
     .end section {
       grid-template-columns: minmax(0, 1fr);
@@ -379,66 +382,88 @@ const whole = stops.find((stop) => stop.lit.includes('frame'));
     }
 
     .board {
+      position: static;
       height: auto;
+      max-height: none;
       margin-inline: calc(-1 * var(--pad));
       padding: 0;
     }
 
     .card {
-      padding: 20px var(--pad);
+      padding: 28px 10px;
     }
 
-    :global(html.js) .board {
-      z-index: 3;
-      padding-top: 70px;
-      background: var(--bg);
+    /* A picture of the whole system: the small map shows where the order is. */
+    .card :global(.map[data-still]) :global(:is(.frame, .lines, .block)) {
+      opacity: 1;
     }
 
-    :global(html.js) .card {
-      display: grid;
-      grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
-      gap: 16px;
-      align-items: center;
-      height: clamp(140px, 26svh, 300px);
-      padding-block: 14px;
-    }
-
-    :global(html.js) .card :global(.map) {
-      height: 100%;
-      min-height: 0;
-    }
-
-    :global(html.js) .card :global(.map text) {
+    .card :global(.map .order) {
       display: none;
-    }
-
-    :global(html.js) .here {
-      display: block;
-      font-size: clamp(21px, 4vw, 34px);
-    }
-
-    :global(html:not(.js)) .board {
-      position: static;
-      max-height: none;
     }
 
     .stop {
       padding: 40px 0 44px;
-      scroll-margin-top: calc(70px + clamp(140px, 26svh, 300px)); /* clear of the band */
+      scroll-margin-top: 48px; /* clear of the menu's row */
+    }
+  }
+
+  .mini {
+    display: none;
+  }
+
+  @media (max-width: 819px) {
+    .mini {
+      position: fixed;
+      z-index: 41; /* on the menu's row, beside the name */
+      top: 10px;
+      right: var(--pad);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 1.15;
+      text-align: right;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 250ms,
+        visibility 250ms;
+    }
+
+    .mini[data-on] {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .mini p {
+      max-width: min(9.5em, 100vw - 238px); /* clear of the name on the left */
+      margin: 0;
+    }
+
+    .mini div {
+      flex: none;
+      width: 58px;
+      height: 52px;
+      padding: 5px;
+      background: #383785;
+    }
+
+    .mini :global(.map text) {
+      display: none;
+    }
+
+    .mini :global(.map .order) {
+      display: none; /* too small to see: the lit blocks say enough */
     }
   }
 
   @media (max-width: 699px) {
     .price {
       grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  /* Low screens, such as a phone on its side: the map scrolls away with the text. */
-  @media (max-width: 1099px) and (max-height: 480px) {
-    :global(html.js) .board {
-      position: static;
-      padding-top: 0;
     }
   }
 </style>
