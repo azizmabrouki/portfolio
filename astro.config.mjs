@@ -4,8 +4,8 @@ import { defineConfig, fontProviders } from 'astro/config';
 // https://astro.build/config
 export default defineConfig({
   // Production URL, used for canonical links, Open Graph and the sitemap.
-  // Switch to the custom domain in Phase 6.
-  site: 'https://aziz-mabrouki.mabrouki.workers.dev',
+  // The older workers.dev address serves the same build, and its canonical links point here.
+  site: 'https://azizmabrouki.pages.dev',
 
   output: 'static',
   devToolbar: { enabled: false },

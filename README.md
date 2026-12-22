@@ -111,18 +111,19 @@ npm run build     # static output in dist/
 npm run preview   # serve dist/
 ```
 
-## Deployment (Cloudflare Workers)
+## Deployment (Cloudflare Pages)
 
-1. Cloudflare dashboard → **Workers & Pages** → **Create application** → **Continue with GitHub**.
-2. Pick `azizmabrouki/portfolio`. Name the Worker `aziz-mabrouki`: it must match `name` in `wrangler.jsonc`.
-3. Build command `npm run build`, deploy command `npx wrangler deploy`, non-production branch deploy command `npx wrangler versions upload`. The Node version comes from `.nvmrc`.
-4. **Deploy**. Then set `site` in `astro.config.mjs` to the `*.workers.dev` URL (canonical and Open Graph URLs switch on automatically).
+1. Cloudflare dashboard → **Workers & Pages** → create a **Pages** project and connect it to Git.
+2. Pick `azizmabrouki/portfolio`, production branch `main`. The project name becomes the address, `azizmabrouki.pages.dev`, and cannot be changed later.
+3. Build command `npm run build`, output directory `dist`. The Node version comes from `.nvmrc`.
 
-Pushes to `main` deploy to production; other branches get a preview URL, posted on their pull request.
+Pushes to `main` deploy to production; other branches get a preview URL.
+
+The first address, `aziz-mabrouki.mabrouki.workers.dev`, still works for links shared before the move. It is a Cloudflare Worker (`wrangler.jsonc`) that builds the same commits, and its canonical links name the new address.
 
 ## Launch checklist
 
-1. **Address.** Live at aziz-mabrouki.mabrouki.workers.dev. For a custom domain: add it to Cloudflare, then Worker → Settings → Domains & Routes → **Add custom domain**, and put it in `site` in `astro.config.mjs` and in the link-check exclusion in `.github/workflows/ci.yml`.
+1. **Address.** Live at azizmabrouki.pages.dev. For a custom domain: add it in the Pages project under **Custom domains**, and put it in `site` in `astro.config.mjs` and in the link-check exclusion in `.github/workflows/ci.yml`.
 2. **Analytics.** Cloudflare → Analytics & Logs → Web Analytics → **Add a site** → copy the token into `analytics.cloudflareToken` in `src/config/site.ts`. Cookie-free, so no consent banner.
 3. **CV.** To update it, replace `public/cv.pdf`. The buttons in the hero and in Contact show while `links.cv` is set in `src/config/site.ts`.
 4. **Links.** LinkedIn → Contact info → Website, and a Featured link to the site; the GitHub profile's website field.
