@@ -20,7 +20,7 @@ import { rooms, type Room, type RoomName } from '@/config/rooms';
 import { BLOCK, TILT, WAIT, WIRE, blocks, frame as drawing, lines, wires, type Wire } from './building';
 import { ACCENT, PHONE, bounds, slope, strokes, type FigureName, type Stroke } from './figures';
 import { breathe, clamp, damp, dot, easeInOut, follow, inverse, linear, mix, mix3, mul, rotate, slerp, smooth, turn, unit, type Quat, type Vec3 } from './math';
-import { EYE, HALF, createRenderer, type Beam, type Extra, type Renderer } from './renderer';
+import { EYE, HALF, createRenderer, type Beam, type Extra, type Renderer, type View } from './renderer';
 
 interface Pose {
   p: Vec3;
@@ -102,9 +102,15 @@ export async function startStage(): Promise<void> {
     };
   });
   const last = panels.length - 1;
-  /** How much taller than the screen a section's content is: small phones, mostly. */
-  const overflow = (view: HTMLElement): number => Math.max(0, view.offsetHeight - innerHeight);
   if (!canvas || last < 0) return;
+  /* The height of the screen with the browser's bars showing. On phones innerHeight changes
+     while scrolling, as they come and go, and the beams would move with every change. */
+  const ruler = document.createElement('div');
+  ruler.style.cssText = 'position:absolute;top:0;width:0;height:100svh;visibility:hidden';
+  document.body.append(ruler);
+  let high = ruler.offsetHeight;
+  /** How much taller than the screen a section's content is: small phones, mostly. */
+  const overflow = (view: HTMLElement): number => Math.max(0, view.offsetHeight - high);
 
   /* ---------- Smooth scrolling and links inside the page ---------- */
   const lenis = calm ? null : new Lenis({ lerp: 0.085 });
@@ -202,11 +208,11 @@ export async function startStage(): Promise<void> {
   const layout = (): void => {
     W = root.clientWidth;
     H = canvas.clientHeight;
+    high = ruler.offsetHeight;
     phone = W < PHONE;
-    upright = phone && innerHeight > 480;
+    upright = phone && high > 480;
     panels.forEach(({ section, view }) => section.style.setProperty('--over', `${overflow(view)}px`));
     ends = panels.map(({ section, pinned }) => (upright && pinned ? pinnedTop(section) + (drawnIn(section)?.offsetHeight ?? 0) : 0));
-    const depth = phone ? 0.62 : 1;
     const u = perPixel();
     /** The box a section keeps for its figure: its flat drawing's own place, on screen once the section is. */
     const boxOf = ({ section, view, pinned }: Panel): { x: number; y: number; w: number; h: number } => {
@@ -217,7 +223,9 @@ export async function startStage(): Promise<void> {
       return { x: box.left + box.width / 2, y: box.top - frame.top + box.height / 2, w: box.width, h: box.height };
     };
 
-    const fit = (panel: Panel): { center: Vec3; list: Stroke[] } => {
+    /* `depth`: how far apart the beams stand from front to back. On phones it follows the size of
+       the figure, or a small one would come apart when it is turned. */
+    const fit = (panel: Panel): { center: Vec3; list: Stroke[]; depth: number } => {
       const { figure, view } = panel;
       const pad = parseFloat(getComputedStyle(view).paddingLeft);
       if (figure === 'rules') {
@@ -238,6 +246,7 @@ export async function startStage(): Promise<void> {
         const thick = (phone ? 3 : 4) * u;
         return {
           center: [0, middle, 0],
+          depth: phone ? 0.4 : 1,
           list: Array.from({ length: 10 }, (_, k): Stroke => {
             const y = worldY(lines[Math.min(k >> 1, lines.length - 1)] ?? 0) - middle;
             const [x1, x2] = k % 2 ? [W / 2 - 0.5, W - pad] : [pad, W / 2 + 0.5];
@@ -252,6 +261,7 @@ export async function startStage(): Promise<void> {
       const [cx, cy] = [box.x + box.w / 2, box.y - box.h / 2];
       return {
         center: [worldX(at.x), worldY(at.y), 0],
+        depth: phone ? Math.min(0.4, 0.1 * scale * Math.min(box.w, box.h)) : 1,
         list: list.map((s) => ({ ...s, x1: (s.x1 - cx) * scale, x2: (s.x2 - cx) * scale, y1: (s.y1 - cy) * scale, y2: (s.y2 - cy) * scale, w: s.w * scale })),
       };
     };
@@ -276,7 +286,7 @@ export async function startStage(): Promise<void> {
     panels.forEach((panel, i) => {
       const previous = figures[i - 1];
       const flat = (): Pick<Figure, 'center' | 'beams'> => {
-        const { center, list } = fit(panel);
+        const { center, list, depth } = fit(panel);
         return { center, beams: list.map((s) => poseOf(s, center, depth)) };
       };
       const next = panel.figure === 'plan' ? site(panel) : flat();
@@ -341,9 +351,20 @@ export async function startStage(): Promise<void> {
 
   /* ---------- Drawing ---------- */
   let gl: Renderer | null = null;
-  /** Pixels per CSS pixel. The building fills more of the screen, so it finds its own balance. */
-  const ratios = { beams: Math.min(devicePixelRatio || 1, phone ? 1.75 : 1.5), building: Math.min(devicePixelRatio || 1, 1.5) };
+  /* Pixels per CSS pixel: as many as the graphics chip draws in time. The frame rate alone can't
+     tell, since phones halve it to save their battery whatever the page draws. So a few frames
+     are timed. The building fills more of the screen and finds its own balance. */
+  const [bluntest, sharpest] = [phone ? 1.25 : 0.75, Math.min(devicePixelRatio || 1, phone ? 3 : 1.5)];
+  const first = Math.min(sharpest, phone ? 2 : 1.5);
+  const ratios = { beams: first, building: first };
   let sharpness: keyof typeof ratios = 'beams';
+  /** Frames left to time, how long the quickest took, and how often each figure may be timed again. */
+  let [toTime, quickest] = [0, Infinity];
+  const checks = { beams: 4, building: 4 };
+  const check = (): void => {
+    if (calm || checks[sharpness]-- <= 0) return;
+    [toTime, quickest] = [8, Infinity];
+  };
   const size = (): void => {
     canvas.width = Math.round(W * ratios[sharpness]);
     canvas.height = Math.round(H * ratios[sharpness]);
@@ -354,6 +375,8 @@ export async function startStage(): Promise<void> {
   addEventListener('resize', () => {
     clearTimeout(timer);
     timer = window.setTimeout(() => {
+      // Only the browser's bars came or went.
+      if (root.clientWidth === W && canvas.clientHeight === H && ruler.offsetHeight === high) return;
       if (root.clientWidth !== W) {
         reveals.forEach((timeline) => timeline?.progress(1));
         shown = [];
@@ -364,6 +387,8 @@ export async function startStage(): Promise<void> {
   });
 
   let shown: Shown[] = [];
+  /** Plain content hides the whole stage. */
+  let covered = false;
   /** The section the last frame left from, and the one whose beams wait below the screen. */
   let [left, sunk] = [0, -1];
   /** How far the beam furthest from its place still has to go. */
@@ -376,11 +401,18 @@ export async function startStage(): Promise<void> {
   const covers = all('[data-cover]');
   const tones = all('[data-tone]');
   const bars = all('[data-bar]');
+  const tint = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   const under = new Map<HTMLElement, HTMLElement>();
   const links = all<HTMLAnchorElement>('[data-bar] a[data-for]');
   let [time, position, spin, nextMeter, slowTime, slowFrames, current, before] = [0, 0, 0, 0, 0, 0, -1, performance.now()];
   /** 0 to 1: the building going up, on the home page's first screen only. */
   let intro = 1;
+  /* On phones the small idle movements fade out a while after the last touch. Then nothing
+     changes, nothing is drawn, and the battery rests. */
+  let [stir, awake, seen] = [1, 0, ''];
+  /** Everything the last drawn frame showed. */
+  let drawn: number[] = [];
+  let fresh = true;
   /** Per block, 0 to 1: how far the pointer has moved it. */
   const pushed = Array<number>(blocks.length).fill(0);
   let touched = -1;
@@ -417,7 +449,7 @@ export async function startStage(): Promise<void> {
     const t = pace(lands);
     const left = (1 - t) ** 3;
     const home = k === ACCENT ? 1 - smooth(0, 0.12, f) : 1;
-    const idle = k === ACCENT && !calm ? Math.sin(time * 1.3) * 0.07 * (1 - (pushed[k] ?? 0)) * home : 0;
+    const idle = k === ACCENT && !calm ? Math.sin(time * 1.3) * 0.07 * stir * (1 - (pushed[k] ?? 0)) * home : 0;
     const p: Vec3 = [at[0], at[1] + (k === ACCENT ? 0 : left * 1.7), at[2] + forward(k) * home + idle + (k === ACCENT ? left * 2.4 : 0)];
     return { p: inBuilding(p), size: BLOCK * cell * smooth(0, 0.4, t) };
   };
@@ -473,7 +505,7 @@ export async function startStage(): Promise<void> {
     };
   };
 
-  const progress = (tops: number[]): number => tops.reduce((sum, top, i) => (i ? sum + clamp((innerHeight - top) / innerHeight) : sum), 0);
+  const progress = (tops: number[]): number => tops.reduce((sum, top, i) => (i ? sum + clamp((high - top) / high) : sum), 0);
   /** What lies at this height of the screen. */
   const toneAt = (y: number): HTMLElement | null => {
     let found: HTMLElement | null = null;
@@ -494,6 +526,10 @@ export async function startStage(): Promise<void> {
     const tops = panels.map(({ section }) => section.getBoundingClientRect().top);
     const goal = progress(tops);
     const was = position;
+    const scrolled = `${tops[0]} ${tops[last]} ${innerHeight}`;
+    if (mouse || seen !== scrolled || drag.on || intro < 1) awake = time;
+    seen = scrolled;
+    stir = damp(stir, time - awake < 3 ? 1 : 0, 1.5, dt);
     position = calm ? Math.round(goal) : Math.abs(goal - position) > 2.5 ? goal : damp(position, goal, 9, dt);
     // Nothing of the figure is on screen, so nothing has to change gradually.
     if (sunk >= 0 && goal <= sunk) position = goal;
@@ -512,7 +548,11 @@ export async function startStage(): Promise<void> {
       bar.dataset.on = behind.dataset.tone;
       // Its words scroll all the way up, under the bar.
       bar.toggleAttribute('data-solid', behind.hasAttribute('data-solid') || panels.some(({ section, view, away }, i) => section === behind && (away || (i === last && overflow(view) > 0))));
-      bar.style.setProperty('--under', getComputedStyle(behind).getPropertyValue('--room') || 'var(--bg)');
+      const colour = getComputedStyle(behind).getPropertyValue('--room') || getComputedStyle(root).getPropertyValue('--bg');
+      bar.style.setProperty('--under', colour);
+      // The browser paints around the page: above it, and below it on phones.
+      if (bar.dataset.bar === 'bottom') document.body.style.backgroundColor = colour;
+      else tint?.setAttribute('content', colour.trim());
     });
     reveals.forEach((timeline, i) => {
       if (timeline && goal > i - (i === last ? 0.22 : 0.42)) {
@@ -545,12 +585,18 @@ export async function startStage(): Promise<void> {
     });
 
     if (!gl) return;
-    if (covers.some((el) => el.getBoundingClientRect().top <= 0 && el.getBoundingClientRect().bottom >= innerHeight)) return;
+    if (covers.some((el) => el.getBoundingClientRect().top <= 0 && el.getBoundingClientRect().bottom >= innerHeight)) {
+      covered = true;
+      return;
+    }
+    // Nobody saw the beams while they were covered: they start from where they should be.
+    if (covered) [covered, position, shown] = [false, goal, []];
     // Beams move with content that scrolls: all the way, or just to the end of a tall section.
     const shift = panels.map(({ away, view }, k) => ends[k] ? 0 : clamp(-view.getBoundingClientRect().top, 0, away ? Infinity : overflow(view)) * perPixel());
     if (calm && !dirty && position === was && shift.every((s) => s === 0)) return;
     dirty = false;
-    if (intro < 1) intro = Math.min(1, intro + dt / 3.2);
+    // Whoever scrolls on right away doesn't wait for it.
+    if (intro < 1) intro = Math.min(1, intro + (dt / 3.2) * (1 + 14 * position));
 
     /* Which two figures, and how far between them */
     const i = clamp(Math.floor(position), 0, Math.max(0, last - 1));
@@ -586,7 +632,7 @@ export async function startStage(): Promise<void> {
     const carried = [(rides[i]?.leaving ?? 0) - (previous[i]?.leaving ?? 0), (rides[next]?.landing ?? 0) - (previous[next]?.landing ?? 0)] as const;
 
     const sinking = Boolean(gone[i]) && sunk !== i && left <= i;
-    // Scrolling back up to that content, they slide in from the side, each along its own row.
+    // Scrolling back up to that content, they wait above the screen where they left it, and come down with the page.
     const returning = !gone[i] && sunk === i;
     sunk = gone[i] ? i : -1;
     left = i;
@@ -607,16 +653,20 @@ export async function startStage(): Promise<void> {
     if (ringing > 0.78 && !calm) spin += dt * 0.32;
     else spin = damp(spin, Math.round(spin / FULL) * FULL, 6, dt);
     const spun = spin - Math.round(spin / FULL) * FULL;
-    const opening = Math.sin(smooth(0.12, 1, intro) * Math.PI) * -0.5;
+    const opening = Math.sin(smooth(0.12, 1, intro) * Math.PI) * -0.5 * weight('plan');
     const world = mul(turn([0, 1, 0], drag.yaw + opening), turn([1, 0, 0], drag.pitch));
     const building = a.figure === 'plan' && f < 0.5;
     if (sharpness !== (building ? 'building' : 'beams')) {
       sharpness = building ? 'building' : 'beams';
       resized = true;
       slowTime = slowFrames = 0;
+      check();
     }
     // Resizing empties the canvas, so it happens right before drawing, never after.
-    if (resized) size();
+    if (resized) {
+      size();
+      fresh = true;
+    }
     resized = false;
     if (building) {
       touched = mouse && !calm && !drag.on && intro === 1 && f < 0.04 ? blockAt(leaving, world) : -1;
@@ -663,7 +713,7 @@ export async function startStage(): Promise<void> {
         p = p.map((v, k) => v - ((along[k] ?? 0) * side * (whole - length)) / 2) as Vec3;
       }
       // The beam on the crane's cable swings a little.
-      if (!calm && j === ACCENT) q = mul(turn([0, 0, 1], Math.sin(time * 1.1) * 0.045 * weight('crane')), q);
+      if (!calm && j === ACCENT) q = mul(turn([0, 0, 1], Math.sin(time * 1.1) * 0.045 * stir * weight('crane')), q);
       heat[j] = damp(heat[j] ?? 0, ruled > 0.5 && row >= 0 && (j >> 1 === row || j >> 1 === row + 1) ? 1 : 0, 12, dt);
       const hot = heat[j] ?? 0;
       w *= 1 + hot * 1.6;
@@ -687,8 +737,8 @@ export async function startStage(): Promise<void> {
       const one = (shown[j] ??= { p: goal, speed: [0, 0, 0], q, length, w, c1, c2, color });
       if (calm || intro < 1) Object.assign(one, { p: goal, q, length, w, c1, c2, color });
       else {
-        if (returning) Object.assign(one, { p: [A.p[0] + leaving[0] + (3.2 * HALF * W) / H, A.p[1] + leaving[1], A.p[2] + leaving[2]], speed: [0, 0, 0], q: A.q, length: A.length, w: A.w });
-        const start: Vec3 = sinking ? [A.p[0] + leaving[0], A.p[1] + leaving[1], A.p[2] + leaving[2]] : [one.p[0], one.p[1] + mix(...carried, clamp(s)), one.p[2]];
+        if (returning) Object.assign(one, { speed: [0, 0, 0], q, length, w, c1, c2, color });
+        const start: Vec3 = sinking || returning ? [A.p[0] + leaving[0], A.p[1] + leaving[1], A.p[2] + leaving[2]] : [one.p[0], one.p[1] + mix(...carried, clamp(s)), one.p[2]];
         // The longer the way, the faster, within reason: everything arrives in about a second.
         const way = Math.hypot(goal[0] - start[0], goal[1] - start[1]);
         one.p = follow(start, goal, one.speed, 0.16, phone ? 4.5 + way * 0.5 : 6 + way * 0.8, dt);
@@ -732,19 +782,19 @@ export async function startStage(): Promise<void> {
       });
     }
 
-    const look = calm ? 0 : (1 - ruled) * intro;
-    eye[0] = damp(eye[0], (pointer.x * 1.9 + Math.sin(time * 0.5) * (mouse ? 0.3 : 0.75)) * look, 3.2, dt);
+    const look = calm ? 0 : (1 - ruled) * intro * stir;
+    eye[0] = damp(eye[0], (pointer.x * 1.9 + Math.sin(time * 0.5) * 0.3) * look, 3.2, dt);
     eye[1] = damp(eye[1], (pointer.y * 1.1 + Math.cos(time * 0.37) * 0.25) * look, 3.2, dt);
 
     /* The sun crosses the page once; the paint changes exactly at the edge of the incoming section */
     const day = last > 1 ? position / last : 0.3;
     // Softer where shadows fall behind dark words: on the light walls of phones, and inside the loop.
-    const pale = phone ? 0.5 * mix(a.room.ink ? 1 : 0, b.room.ink ? 1 : 0, f) : 0.7 * ringing;
+    const pale = phone ? 0.25 + 0.25 * mix(a.room.ink ? 1 : 0, b.room.ink ? 1 : 0, f) : 0.7 * ringing;
     const center = mix3(leaving, landing, easeInOut(f));
     let above = 0;
     tops.forEach((top, k) => k && top <= 0 && (above = k));
     const below = Math.min(last, above + 1);
-    gl.draw(beams, {
+    const view: View = {
       light: unit([mix(-0.42, 0.42, day), 0.46 - 0.1 * Math.abs(day - 0.5), 1]),
       above: (panels[above] as Panel).paint,
       below: (panels[below] as Panel).paint,
@@ -753,16 +803,30 @@ export async function startStage(): Promise<void> {
       eye,
       shadow: (1 - Math.max(0.72 * ruled, pale)) * (intro < 1 ? easeInOut(clamp(intro * 3)) : 1),
       solid: building ? 1 - smooth(0.05, 0.4, f) : 0,
-    }, building ? around(f, world, leaving, a.beam, beams) : undefined);
+    };
+    const shows = [above, below, view.edge, view.shadow, view.solid, ...view.light, ...view.center, ...eye, intro, position, drag.yaw, drag.pitch, ...pushed];
+    for (const { p, q, length, w, c1, c2, color } of beams) shows.push(...p, ...q, length, w, c1, c2, ...color);
+    if (!toTime && !fresh && shows.length === drawn.length && shows.every((v, k) => Math.abs(v - (drawn[k] ?? 0)) < 0.0003)) return;
+    [drawn, fresh] = [shows, false];
+    const begun = performance.now();
+    gl.draw(beams, view, building ? around(f, world, leaving, a.beam, beams) : undefined);
 
     /* Slow graphics: fewer pixels rather than fewer frames */
-    if (!calm && elapsed < 0.2) {
-      slowTime += elapsed;
-      if (++slowFrames === 50) {
-        if (slowTime / 50 > 0.0225 && ratios[sharpness] > 0.8) {
-          ratios[sharpness] = Math.max(0.75, ratios[sharpness] * 0.8);
+    if (toTime && intro === 1) {
+      gl.finish();
+      // The first ones also wait for whatever was drawn before them.
+      if (--toTime < 5) quickest = Math.min(quickest, performance.now() - begun);
+      if (!toTime) {
+        const ratio = clamp(ratios[sharpness] * Math.sqrt(9 / Math.max(1, quickest)), bluntest, sharpest);
+        if (Math.abs(ratio / ratios[sharpness] - 1) > 0.08) {
+          ratios[sharpness] = ratio;
           resized = true;
         }
+      }
+    } else if (!calm && elapsed < 0.2) {
+      slowTime += elapsed;
+      if (++slowFrames === 50) {
+        if (slowTime / 50 > 0.0225) check();
         slowTime = slowFrames = 0;
       }
     }
@@ -782,11 +846,22 @@ export async function startStage(): Promise<void> {
   await breathe();
   if (!calm && panels[0]?.figure === 'plan' && scrollY < innerHeight * 0.3) intro = 0;
   before = performance.now();
+  check();
   frame();
   root.classList.add('gl');
-  canvas.addEventListener('webglcontextlost', () => {
+  // Phones take the graphics chip away from pages in the background. Until it is back, the flat figures show.
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
     gl = null;
     root.classList.remove('gl');
-    root.classList.add('flat');
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    void createRenderer(canvas).then((again) => {
+      gl = again;
+      if (!gl) return;
+      [resized, shown] = [true, []];
+      frame();
+      root.classList.add('gl');
+    });
   });
 }

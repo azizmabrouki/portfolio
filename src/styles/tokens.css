@@ -17,6 +17,9 @@
 :root {
   color-scheme: light;
 
+  /* The menu at the bottom of phones, with the room some of them keep for their home bar */
+  --dock: calc(62px + env(safe-area-inset-bottom, 0px));
+
   /* ---- Paper ---- */
   --bg: #f7e9db;
   --room-paper: var(--bg);

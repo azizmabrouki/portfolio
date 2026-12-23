@@ -61,6 +61,8 @@ export interface Extra {
 
 export interface Renderer {
   draw(beams: Beam[], view: View, extra?: Extra): void;
+  /** Waits until the graphics chip has drawn everything, so a frame can be timed. */
+  finish(): void;
 }
 
 const COMMON = `#version 300 es
@@ -214,9 +216,11 @@ vec3 terrazzo(vec3 base,vec3 q,float px){
 }
 void main(){
   vec3 N=normalize(n);int self=int(floor(k.w+.5));float nl=max(dot(N,uLight),0.),sh=nl>.001?lit(p,uLight,.05,self,0.,0.):0.;
+  /* A full shadow across a thin bar looks like dirt on it. */
+  sh=mix(1.,sh,uShadow*(.3+.7*smoothstep(.03,.07,stone.x)));
   vec3 V=normalize(vec3(uEye.xy,${EYE.toFixed(1)})-p),H=normalize(uLight+V),R=room();float back=.5-.5*N.z,nv=max(dot(N,V),0.),nh=max(dot(N,H),0.);
-  /* Bars that look thin are plain, and wires are not polished either. */
-  float size=clamp(stone.x*.6,.1,.19),chips=smoothstep(.046,.049,stone.x),polish=smoothstep(.03,.07,stone.x)*step(-.5,k.w);
+  /* Thin bars have smaller chips. Lines and wires are plain. */
+  float body=step(-.5,k.w),size=clamp(max(min(stone.x*2.1,.1),stone.x*.6),.04,.19),chips=smoothstep(.018,.022,stone.x)*body,polish=smoothstep(.018,.05,stone.x)*body;
   vec3 q=(inside+stone.y*7.31)/size,c=k.rgb;float px=length(fwidth(q))*.6,curve=min(length(fwidth(N))*.9,.5);
   if(chips>0.)c=mix(c,terrazzo(c,q,px),chips);
   c*=nl*sh*1.02*pool(p)*SUN+.17*(.65+.35*N.y)+R*(.16+.75*back);
@@ -470,7 +474,11 @@ export async function createRenderer(canvas: HTMLCanvasElement): Promise<Rendere
     g.activeTexture(g.TEXTURE0);
   };
 
+  const pixel = new Uint8Array(4);
   return {
+    finish() {
+      g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, pixel);
+    },
     draw(beams, view, extra) {
       const solid = extra ? [...beams, ...extra.blocks] : beams;
       const [solids, count] = place(solid, extra?.wires ?? [], extra?.part);
